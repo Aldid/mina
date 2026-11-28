@@ -5,6 +5,7 @@ import { ChevronRight, Moon, Sun } from 'lucide-react';
 import { dateFromKey, formatDay } from '../lib/dailyCare';
 import type { DailyJournal, EveningFeeling } from '../lib/dailyCare';
 import { dayCountLabel, summarizeWeek } from '../lib/weeklyReview';
+import { CARE_FOCUSES } from '../lib/careFocus';
 
 interface Props {
   today: string;
@@ -52,6 +53,7 @@ export function WeeklyReview({ today, selectedDate, journal, onOpenDay, storageN
               {record.contexts.length > 0 && <span className="mina-week-record-note">{t('Контекст: {items}', { items: record.contexts.map(value => t(value)).join(', ') })}</span>}
               {record.eveningFeeling && <span className="mina-week-record-note">{t('К вечеру: {feeling}', { feeling: t(eveningLabels[record.eveningFeeling]) })}</span>}
               {record.photoReviewed && <span className="mina-week-record-note">{t('Фото просмотрено')}</span>}
+              {record.careFocus && <span className="mina-week-record-note">{t('Фокус ухода')}: {t(CARE_FOCUSES.find(item => item.id === record.careFocus)?.label || '')}</span>}
               <span className="mina-week-record-progress"><span>{t('Утро')} {record.am.done}/{record.am.total}</span><span>{t('Вечер')} {record.pm.done}/{record.pm.total}</span></span>
               </span>
             </button>

@@ -21,16 +21,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       const preference = readLanguagePreference(window.localStorage);
       updateLocale(preference.locale);
-      setPreferenceSaved(preference.available ? preference.saved ? true : null : false);
-    } catch { setPreferenceSaved(false); }
+      // A blocked read is not a user change: only a failed save gets a warning.
+      setPreferenceSaved(preference.available && preference.saved ? true : null);
+    } catch { setPreferenceSaved(null); }
     const sync = (event: StorageEvent) => {
       if (event.key === LANGUAGE_PREFERENCE_KEY || event.key === null) {
         try {
           if (event.storageArea !== window.localStorage) return;
           const preference = readLanguagePreference(window.localStorage);
           if (preference.available) updateLocale(preference.locale);
-          setPreferenceSaved(preference.available ? preference.saved ? true : null : false);
-        } catch { setPreferenceSaved(false); }
+          setPreferenceSaved(preference.available && preference.saved ? true : null);
+        } catch { setPreferenceSaved(null); }
       }
     };
     window.addEventListener('storage', sync);

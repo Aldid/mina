@@ -78,7 +78,7 @@ export function PhotoDiary({current,selected,onSelect,onArchiveChange,journal,to
       </div>
       <div className="mina-photo-controls">
         <button type="button" disabled={busy} onClick={onOpen}>{t("Добавить новое фото")}</button>
-        {stored?<button type="button" disabled={busy} onClick={()=>{setConfirmDelete(active);setNotice(null);}}>{t("Удалить это фото")}</button>:<button type="button" onClick={onDiscard}>{t("Убрать фото из сессии")}</button>}
+        {saved?<button type="button" disabled={busy} onClick={()=>{setConfirmDelete(active);setNotice(null);}}>{t("Удалить это фото")}</button>:<button type="button" onClick={onDiscard}>{t("Убрать фото из сессии")}</button>}
       </div>
     </div>:!loaded?<p className="mina-observation-placeholder" role="status">{t("Открываем сохранённые снимки…")}</p>:archiveStatus==='error'||unreadableCount>0?null:<div className="mina-photo-start">
       <div className="mina-photo-empty-frame" aria-hidden="true"><ScanFace size={58} strokeWidth={1}/></div>

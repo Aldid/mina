@@ -4,13 +4,16 @@ import { useI18n } from '../lib/i18n';
 import { Camera, ChevronRight, Moon, Sun } from 'lucide-react';
 import { usePhotoUrl } from './PhotoFrame';
 import type { PhotoArchiveSnapshot } from './PhotoDiary';
+import { photoWithReport, samePhotoVersion } from '../lib/photoSafety';
+import type { VisualReport } from '../lib/visualAssessment';
 import { photoDayLabel, type ReviewedPhoto } from '../lib/photoObservations';
 import { photoAnalysisInfo } from '../lib/photoMetadata';
 import type { DailyCarePlan, DailyEntry, TimeOfDay } from '../lib/dailyCare';
 
-export function ObservationSummary({ current, archive, onAdd, onOpen, onArchive }: {
+export function ObservationSummary({ current, archive, reports, onAdd, onOpen, onArchive }: {
   current: ReviewedPhoto | null;
   archive: PhotoArchiveSnapshot;
+  reports: Record<string, VisualReport>;
   onAdd: () => void;
   onOpen: (photo: ReviewedPhoto) => void;
   onArchive: () => void;
@@ -19,7 +22,8 @@ export function ObservationSummary({ current, archive, onAdd, onOpen, onArchive 
   const savedPhoto = archive.photos.reduce<ReviewedPhoto | undefined>((latest, item) => !latest || Date.parse(item.capturedAt) > Date.parse(latest.capturedAt) ? item : latest, undefined);
   const latest = current && (!savedPhoto || Date.parse(current.capturedAt) >= Date.parse(savedPhoto.capturedAt)) ? current : savedPhoto;
   const url = usePhotoUrl(latest?.image || null);
-  const saved = latest && archive.photos.some(item => item.id === latest.id);
+  const candidate = latest ? photoWithReport(latest, reports) : latest;
+  const saved = candidate && archive.status === 'ready' && archive.photos.some(item => samePhotoVersion(item, candidate));
 
   return <section className="mina-observation" aria-labelledby="mina-observation-title">
     <div className="mina-section-heading"><h2 id="mina-observation-title">{t('Фото и разбор')}</h2><button type="button" onClick={onArchive}>{t('Все фото')}<ChevronRight size={16} aria-hidden="true" /></button></div>

@@ -36,6 +36,7 @@ export function VisualReview({ photo, onComplete }: { photo: ReviewedPhoto; onCo
     finally { clearTimeout(timer); if (alive.current) setBusy(false); if (controller.current === operation) controller.current = null; }
   };
   if (photo.visualReport) return <div className="mina-visual-review">
+    <p className="sr-only" role="status">{t('Расширенный разбор готов.')}</p>
     <dl className="mina-photo-capabilities">{photo.visualReport.findings.map(item => <div key={item.feature}><dt>{t(labels[item.feature])}</dt><dd>{t(VISUAL_STATE_LABELS[item.state])}{item.zones.length > 0 && <span>{new Intl.ListFormat(locale,{style:'short',type:'conjunction'}).format(item.zones.map(zone => t(VISUAL_ZONE_LABELS[zone])))}</span>}</dd></div>)}</dl>
     <p className="mina-photo-overview-limit">{photo.visualReport.quality === 'retake' ? t("По этому кадру надёжный обзор не получился. Добавь более чёткое фото анфас при ровном свете.") : photo.visualReport.quality === 'limited' ? t("Качество кадра ограничивает часть наблюдений. Свет, ракурс и косметика могут менять вид кожи.") : t("Это наблюдения по одному кадру. Модель может ошибаться; «не выражено» не означает отсутствия проблемы.")}</p>
     <details className="mina-visual-source"><summary>{t("Источник разбора")}</summary><p>{t("Cloudflare Workers AI · Gemma 4. Это обзор видимых особенностей, а не измерение увлажнения, барьера или медицинский диагноз. Подсказки высыпаний на фото ниже получены отдельной локальной моделью.")}</p></details>

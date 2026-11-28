@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import { IDBFactory } from 'fake-indexeddb';
 import { createVisualReviewHandlers } from '../src/lib/visualReviewRoute';
 import { cleanVisualAssessment, cleanVisualReport, VISUAL_CONSENT, VISUAL_FEATURES, VISUAL_LIMIT, VISUAL_MODEL, type VisualAssessment, type VisualReport } from '../src/lib/visualAssessment';
@@ -9,7 +10,8 @@ import type { ReviewedPhoto } from '../src/lib/photoObservations';
 const assessment = (): VisualAssessment => ({ quality: 'usable', findings: VISUAL_FEATURES.map(feature => ({ feature, state: feature === 'texture' ? 'visible' : 'uncertain', zones: feature === 'texture' ? ['cheeks'] : [] })) });
 const report = (id = 'photo-test'): VisualReport => ({ ...assessment(), version: 1, provider: 'Cloudflare Workers AI', model: VISUAL_MODEL, photoId: id, createdAt: '2026-11-02T00:00:00Z' });
 const settings = () => ({ account: 'a'.repeat(32), token: 'test-only-token' });
-const jpeg = new Uint8Array([255,216,255,192,0,17,8,2,128,2,128,3,1,17,0,2,17,1,3,17,1,255,217]);
+const jpeg = new Uint8Array(readFileSync(new URL('./fixtures/visual-480.jpg', import.meta.url)));
+const truncatedJpeg = new Uint8Array([255,216,255,192,0,17,8,2,128,2,128,3,1,17,0,2,17,1,3,17,1,255,217]);
 function request(body: Uint8Array = jpeg, headers: Record<string,string> = {}) { return new Request('http://localhost/api/visual-review', { method: 'POST', headers: { origin: 'http://localhost', 'content-type': 'image/jpeg', 'x-mina-photo-id': 'photo-test', 'x-mina-visual-consent': VISUAL_CONSENT, ...headers }, body: body as BodyInit }); }
 const answer = (value: unknown) => Response.json({ success: true, result: { choices: [{ message: { content: JSON.stringify(value) } }] } });
 
@@ -49,7 +51,9 @@ test('Wrong format, dimensions and oversized bytes are rejected before any exter
   let calls = 0; const handlers = createVisualReviewHandlers(settings, async () => { calls++; return answer(assessment()); });
   assert.equal((await handlers.POST(request(jpeg, { 'content-type': 'image/png' }))).status, 415);
   assert.equal((await handlers.POST(request(new Uint8Array([255,216,255,217])))).status, 400);
-  assert.equal((await handlers.POST(request(new Uint8Array(VISUAL_LIMIT + 1)))).status, 413);
+  assert.equal((await handlers.POST(request(truncatedJpeg))).status, 400);
+  const oversizedHandlers = createVisualReviewHandlers(settings, async () => { calls++; return answer(assessment()); });
+  assert.equal((await oversizedHandlers.POST(request(new Uint8Array(VISUAL_LIMIT + 1)))).status, 413);
   assert.equal(calls, 0);
 });
 test('Provider quota failures remain failures instead of switching to a paid provider or creating scores', async () => {

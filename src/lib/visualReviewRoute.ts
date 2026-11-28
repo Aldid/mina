@@ -5,13 +5,20 @@ class ReviewError extends Error { constructor(message: string, readonly status =
 const response = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store, private', 'X-Content-Type-Options': 'nosniff' } });
 function jpeg(bytes: Uint8Array) {
   if (bytes[0] !== 255 || bytes[1] !== 216 || bytes[bytes.length - 2] !== 255 || bytes[bytes.length - 1] !== 217) return false;
-  let at = 2;
+  let at = 2, sawFrame = false;
   while (at + 8 < bytes.length) {
     if (bytes[at++] !== 255) return false;
     while (bytes[at] === 255) at++;
     const marker = bytes[at++], size = (bytes[at] << 8) + bytes[at + 1];
-    if (marker === 218 || marker === 217 || size < 2 || at + size > bytes.length) return false;
-    if ([192, 193, 194].includes(marker)) { const h = (bytes[at + 3] << 8) + bytes[at + 4], w = (bytes[at + 5] << 8) + bytes[at + 6]; return size >= 8 && Math.min(w, h) >= 480 && Math.max(w, h) <= 960; }
+    if (size < 2 || at + size > bytes.length) return false;
+    // A frame header alone is not an image: require scan data before the EOI marker.
+    if (marker === 218) return sawFrame && at + size < bytes.length - 2;
+    if (marker === 217) return false;
+    if ([192, 193, 194].includes(marker)) {
+      const h = (bytes[at + 3] << 8) + bytes[at + 4], w = (bytes[at + 5] << 8) + bytes[at + 6];
+      if (size < 8 || Math.min(w, h) < 480 || Math.max(w, h) > 960) return false;
+      sawFrame = true;
+    }
     at += size;
   }
   return false;

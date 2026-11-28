@@ -38,6 +38,21 @@ test('Unsaved reports survive navigation and are protected on reset, without blo
   assert.deepEqual(photosAtRisk('scan',current,refreshed,reports),[]);
   assert.deepEqual(photosAtRisk('reset',current,refreshed,reports).map(item=>item.id),['archived']);
 });
+test('A report that arrives while the dialog is open is included in the save',async()=>{
+  const {store}=storage(),current=photo('current');await store.save(current);
+  const archive={photos:await store.list(),status:'ready' as const};
+  assert.deepEqual(photosAtRisk('discard',current,archive,{}),[]);
+  const reports={current:report('current')};
+  const atRisk=photosAtRisk('discard',current,archive,reports);
+  assert.deepEqual(atRisk.map(item=>item.id),['current']);
+  await savePhotosBeforeContinuing(atRisk,value=>store.save(value),()=>{});
+  assert.deepEqual((await store.list())[0].visualReport,report('current'));
+});
+test('A new unsaved visual report is a different photo version',()=>{
+  const base=photo('one');
+  assert.equal(samePhotoVersion(base,photoWithReport(base,{one:report('one')})),false);
+  assert.equal(samePhotoVersion(base,photoWithReport(base,{})),true);
+});
 test('Continue runs only after all photo writes commit; failures retain the original drafts',async()=>{
   const {store}=storage(),first=photo('first'),second=photo('second');
   const drafts=[first,second];let continued=false;

@@ -1,5 +1,6 @@
 import { CONTEXTS, SENSATIONS, careForSymptoms, weekForDate } from './dailyCare';
 import type { DailyJournal, EveningFeeling, TimeOfDay } from './dailyCare';
+import type { CareFocus } from './careFocus';
 import type { Locale } from './i18nTypes';
 import { translate } from './i18nCore';
 
@@ -11,6 +12,7 @@ export interface WeekRecord {
   pm: { done: number; total: number };
   eveningFeeling?: EveningFeeling;
   photoReviewed?: true;
+  careFocus?: CareFocus;
 }
 
 export function summarizeWeek(journal: DailyJournal, today: string, weekDate = today) {
@@ -32,9 +34,10 @@ export function summarizeWeek(journal: DailyJournal, today: string, weekDate = t
       pm: progress('pm'),
       eveningFeeling: entry.eveningFeeling,
       photoReviewed: entry.photoReviewed,
+      careFocus: entry.careFocus,
     };
     // Toggling the last mark off leaves an empty entry, not an observed day.
-    if (record.sensations.length || record.contexts.length || record.am.done || record.pm.done || record.eveningFeeling || record.photoReviewed) {
+    if (record.sensations.length || record.contexts.length || record.am.done || record.pm.done || record.eveningFeeling || record.photoReviewed || record.careFocus) {
       records.push(record);
     }
   }

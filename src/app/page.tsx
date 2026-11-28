@@ -103,7 +103,7 @@ export default function Home() {
     const operation = pending;
     saving.current = true; setSavingPhotos(true); setSaveIssue('');
     try {
-      await savePhotosBeforeContinuing(operation.photos, value => photoStore.save(value), () => performPhotoAction(operation.action));
+      await savePhotosBeforeContinuing(photosAtRisk(operation.action, photo, archive, reports), value => photoStore.save(value), () => performPhotoAction(operation.action));
     } catch (error) { setSaveIssue(error instanceof Error ? error.message : 'Фото не сохранено.'); }
     finally {
       // Refresh after partial failures too: successfully saved photos remain available.
@@ -125,7 +125,7 @@ export default function Home() {
         <section className="mina-screen" hidden={screen !== 'today'} aria-labelledby="mina-today-title">
           <div className="mina-screen-heading"><h1 id="mina-today-title" tabIndex={-1}>{date === today ? t('Сегодня') : dayLabel}</h1><p>{date === today ? t('Твоя кожа · {date}', { date: dayLabel }) : t('Записи за выбранный день')}</p></div>
           <details className="mina-date-picker"><summary><CalendarDays size={18} aria-hidden="true" /><span>{date === today ? t('Выбрать день') : t('Изменить день')}</span><ChevronDown size={16} aria-hidden="true" /></summary>{calendar}</details>
-          {date === today && <ObservationSummary current={photo} archive={archive} onAdd={() => requestPhotoAction('scan')} onOpen={value => { setSelectedPhotoId(value.id); navigate('photos'); }} onArchive={() => navigate('photos', archive.status === 'ready' && archive.photos.length ? 'mina-photo-archive-title' : headings.photos)} />}
+          {date === today && <ObservationSummary current={photo} archive={archive} reports={reports} onAdd={() => requestPhotoAction('scan')} onOpen={value => { setSelectedPhotoId(value.id); navigate('photos'); }} onArchive={() => navigate('photos', archive.status === 'ready' && archive.photos.length ? 'mina-photo-archive-title' : headings.photos)} />}
           <RoutineSummary plan={plan} entry={entry} onOpen={period => { setActiveTime(period); openRoutine(date); }} />
           <FloSymptomLogger symptoms={entry.symptoms} onToggle={id => changeEntry({ type: 'symptom', id })} heading={date === today ? t('Что чувствуешь сегодня?') : t('Ощущения за {date}', { date: dayLabel })} />
           {mode === 'session' && <button type="button" className="mina-session-link" onClick={() => navigate('settings')}>{t('Включить сохранение дневника')}<ChevronRight aria-hidden="true" size={16} /></button>}

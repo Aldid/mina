@@ -161,6 +161,14 @@ test('Sparse weekly records distinguish no sensations, context and evening self-
   assert.equal(summary.amComplete, 0);
 });
 
+test('A focus-only day stays visible in the weekly review', () => {
+  const journal: DailyJournal = { '2026-10-28': { ...emptyEntry(), careFocus: 'texture' } };
+  const summary = summarizeWeek(journal, '2026-10-28');
+  assert.equal(summary.records.length, 1);
+  assert.equal(summary.records[0].careFocus, 'texture');
+  assert.deepEqual(summary.records[0].sensations, []);
+});
+
 test('Weekly completion requires each real step and keeps AM and PM independent', () => {
   const journal: DailyJournal = {
     '2026-10-26': { symptoms: ['comfort'], completed: { am: ['cleanse', 'cleanse', 'moisturize', 'protect', 'unknown'], pm: ['cleanse'] } },
