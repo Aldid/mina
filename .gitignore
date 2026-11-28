@@ -9,6 +9,9 @@ out/
 build/
 dist/
 
+# Test artifacts
+tests/e2e/artifacts/
+
 # Environment variables
 .env
 .env*.local
