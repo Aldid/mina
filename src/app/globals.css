@@ -265,7 +265,7 @@ button.mina-photo-mark:hover { background:rgba(179,92,110,.2); border-color:#a33
 .mina-screen-heading h1 { font-size:34px; font-weight:700; line-height:1.12; letter-spacing:-1.1px; margin:0; }
 .mina-screen-heading > p { font-size:15px; color:var(--mina-secondary); line-height:1.5; }
 .mina-screen-heading > h1 + p { margin-top:8px; }
-.mina-care-focus { display:inline-block; margin-top:12px; font-size:16px; color:var(--mina-ink); }
+.mina-photo-start > .mina-primary { width:100%; }
 .mina-week-calendar .mina-calendar-navigation { margin:-10px -8px 8px; }
 .mina-week-calendar .mina-calendar-navigation > div { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:0 8px; font-size:13px; }
 .mina-week-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; }
@@ -291,6 +291,7 @@ button.mina-photo-mark:hover { background:rgba(179,92,110,.2); border-color:#a33
 .mina-session-reset { background:var(--mina-surface); border:0; border-radius:var(--mina-card-radius); padding:20px; }
 .mina-session-reset h2, .mina-app-privacy h2 { font-size:17px; font-weight:600; }
 .mina-session-reset p, .mina-app-privacy p { font-size:13px; line-height:1.7; color:var(--mina-secondary); margin-top:10px; }
+.mina-session-reset > button { width:100%; margin-top:16px; padding:12px 16px; justify-content:center; border:1px solid var(--mina-separator); border-radius:10px; background:var(--mina-bg); }
 .mina-app-privacy { background:var(--mina-surface); border:0; border-radius:var(--mina-card-radius); padding:20px; }
 .mina-app-privacy > svg { color:var(--mina-action); margin-bottom:12px; }
 .mina-app-loading { min-height:60svh; display:grid; place-items:center; color:var(--mina-secondary); font-size:14px; }

@@ -1,6 +1,7 @@
 import type { MessageCatalog } from '../lib/i18nTypes';
 
 export const commonMessages: MessageCatalog = {
+  'Фокус дня': { en: 'Today’s focus', kk: 'Күн фокусы', 'zh-CN': '今日重点', fr: 'Focus du jour', es: 'Enfoque del día' },
   'Язык приложения': { en: 'App language', kk: 'Қолданба тілі', 'zh-CN': '应用语言', fr: 'Langue de l’application', es: 'Idioma de la aplicación' },
   'Выбери удобный язык. Фото и записи останутся на месте.': { en: 'Choose your language. Your photos and entries will stay in place.', kk: 'Өзіңе ыңғайлы тілді таңда. Фотолар мен жазбалар сақталады.', 'zh-CN': '选择你习惯的语言。照片和记录不会改变。', fr: 'Choisis ta langue. Tes photos et tes notes resteront en place.', es: 'Elige tu idioma. Tus fotos y registros se mantendrán.' },
   'Язык сохранён на этом устройстве.': { en: 'Language saved on this device.', kk: 'Тіл осы құрылғыда сақталды.', 'zh-CN': '语言已保存在此设备上。', fr: 'Langue enregistrée sur cet appareil.', es: 'Idioma guardado en este dispositivo.' },

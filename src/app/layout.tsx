@@ -5,6 +5,8 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Mina — дневник кожи и ежедневный уход',
   description: 'Фото кожи, локальная подсветка с ручной проверкой и дневник ощущений. Сохранение снимков на устройстве — по твоему решению.',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Mina' },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#FAF0F5' };

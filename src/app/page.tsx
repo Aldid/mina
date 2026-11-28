@@ -136,7 +136,7 @@ export default function Home() {
         </section>
 
         <section className="mina-screen" hidden={screen !== 'care'} aria-labelledby="mina-care-title">
-          <div className="mina-screen-heading"><h1 id="mina-care-title" tabIndex={-1}>{t('Уход')}</h1><p>{dayLabel}</p><span className="mina-care-focus">{t(plan.focus)}</span></div>
+          <div className="mina-screen-heading"><h1 id="mina-care-title" tabIndex={-1}>{t('Уход')}</h1><p>{dayLabel}</p></div>
           <details className="mina-care-focus-picker"><summary>{t('Изменить фокус ухода')}</summary><div className="mina-focus-choices" role="group" aria-label={t('Фокус ухода')}>{CARE_FOCUSES.map(item => <button key={item.id} type="button" aria-pressed={entry.careFocus === item.id} onClick={() => changeEntry({ type: 'focus', value: item.id })}>{t(item.label)}</button>)}</div></details>
           <FloDailyPlan key={date} plan={plan} entry={entry} activeTime={activeTime} onTimeChange={setActiveTime} onToggleStep={(period, id) => changeEntry({ type: 'step', period, id })} onReflection={value => changeEntry({ type: 'reflection', value })} onEditSymptoms={() => openJournalDay(date)} dateLabel={dayLabel} />
           <details className="mina-care-explanation"><summary>{t('Почему такой план?')}</summary><p>{t(plan.reason)}</p><a href={plan.sourceUrl} target="_blank" rel="noreferrer">{t(plan.source)}</a></details>

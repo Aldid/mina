@@ -39,9 +39,19 @@
 
 ## Интерфейс / Screenshots
 
-| Нативный iOS (iPhone 12 Pro Max) | Дневник и ощущения | Разбор наблюдения |
+| Сегодня | Уход | Разбор снимка |
 | :---: | :---: | :---: |
-| <img src="screenshots/mina_iphone_app.png" width="240" alt="iOS App" /> | <img src="screenshots/mina_daily_journal.png" width="240" alt="Daily Journal" /> | <img src="screenshots/mina_photo_result.png" width="240" alt="Photo Result" /> |
+| <img src="screenshots/mina_today.png" width="240" alt="Экран «Сегодня»" /> | <img src="screenshots/mina_care.png" width="240" alt="План ухода" /> | <img src="screenshots/mina_photo_result.png" width="240" alt="Разбор снимка" /> |
+
+| Проверка отметок | Дневник | Настройки |
+| :---: | :---: | :---: |
+| <img src="screenshots/mina_photo_review.png" width="240" alt="Проверка отметок на фото" /> | <img src="screenshots/mina_daily_journal.png" width="240" alt="Дневник" /> | <img src="screenshots/mina_settings.png" width="240" alt="Настройки" /> |
+
+| Нативное приложение (iPhone 12 Pro Max) |
+| :---: |
+| <img src="screenshots/mina_iphone_app.png" width="240" alt="Mina на iPhone" /> |
+
+На скриншотах разбора используется синтетический портрет (Koosu AI Faces, CC0): такого человека не существует. Это демонстрационный кадр, а не результат диагностики.
 
 ---
 

@@ -56,6 +56,6 @@ export function RoutineSummary({ plan, entry, onOpen }: { plan: DailyCarePlan; e
         <span className="mina-routine-meter" aria-hidden="true">{steps.map(step => <i key={step.id} className={entry.completed[period].includes(step.id) ? 'is-done' : ''} />)}</span>
       </button>;
     })}</div>
-    <p className="mina-routine-summary-focus">{t(plan.focus)}</p>
+    <p className="mina-routine-summary-focus">{t('Фокус дня')} · {t(plan.focus)}</p>
   </section>;
 }

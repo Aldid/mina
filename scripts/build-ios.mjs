@@ -14,6 +14,9 @@ try {
   });
   await mkdir(join(staging, 'public'), { recursive: true });
   await cp(join(root, 'public/models'), join(staging, 'public/models'), { recursive: true });
+  for (const name of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']) {
+    await cp(join(root, 'public', name), join(staging, 'public', name));
+  }
   for (const name of ['package.json', 'tsconfig.json', 'tailwind.config.js', 'postcss.config.js']) {
     await cp(join(root, name), join(staging, name));
   }
