@@ -1,5 +1,6 @@
 import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 import { faceBounds, pixelStats } from './faceCheck';
+import { fetchModelBytes } from './modelCache';
 import type { FaceInference } from './faceCheck';
 
 let model: Promise<FaceLandmarker> | null = null;
@@ -7,8 +8,9 @@ function loadModel() {
   if (!model) model = (async () => {
     const base = new URL('/models/face/', self.location.origin).href;
     const files = await FilesetResolver.forVisionTasks(`${base}wasm`, false);
+    const modelBytes = await fetchModelBytes(`${base}face_landmarker.task`);
     return FaceLandmarker.createFromOptions(files, {
-      baseOptions: { modelAssetPath: `${base}face_landmarker.task`, delegate: 'CPU' },
+      baseOptions: { modelAssetBuffer: new Uint8Array(modelBytes), delegate: 'CPU' },
       runningMode: 'IMAGE', numFaces: 2,
       minFaceDetectionConfidence: .6, minFacePresenceConfidence: .6,
       outputFaceBlendshapes: false, outputFacialTransformationMatrixes: false,

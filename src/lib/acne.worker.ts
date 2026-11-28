@@ -1,5 +1,6 @@
 import type { InferenceSession, Tensor } from 'onnxruntime-web/wasm';
 import { ACNE_MODEL_SHA, acneMarks, letterbox } from './photoObservations';
+import { fetchModelBytes } from './modelCache';
 
 let session: Promise<InferenceSession> | null = null;
 type OrtModule=typeof import('onnxruntime-web/wasm');
@@ -17,9 +18,7 @@ function loadModel() {
     const base = new URL('/models/acne/',self.location.origin).href;
     const ort=await loadRuntime();
     ort.env.wasm.numThreads=1; ort.env.wasm.proxy=false; ort.env.wasm.wasmPaths=base;
-    const response=await fetch(`${base}acne_detector.onnx`);
-    if(!response.ok)throw new Error('Model unavailable');
-    const bytes=await response.arrayBuffer();
+    const bytes = await fetchModelBytes(`${base}acne_detector.onnx`);
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     const hash=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('');
     if(hash!==ACNE_MODEL_SHA)throw new Error('Model checksum mismatch');

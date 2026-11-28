@@ -9,7 +9,7 @@
     "prebuild": "npm run prepare:face && npm run prepare:acne",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx tests/testSkinEngine.ts && node --import tsx tests/testDailyCare.ts && node --import tsx tests/testJournalStorage.ts && node --import tsx tests/testFaceCheck.ts && node --import tsx tests/testSkinAnalysis.ts && node --import tsx tests/testPhotoFlow.ts && node --import tsx tests/testPhotoCare.ts && node --import tsx tests/testVisualReview.ts && node --import tsx tests/testI18n.ts",
+    "test": "node --import tsx tests/testSkinEngine.ts && node --import tsx tests/testDailyCare.ts && node --import tsx tests/testJournalStorage.ts && node --import tsx tests/testFaceCheck.ts && node --import tsx tests/testSkinAnalysis.ts && node --import tsx tests/testPhotoFlow.ts && node --import tsx tests/testPhotoCare.ts && node --import tsx tests/testVisualReview.ts && node --import tsx tests/testI18n.ts && node --import tsx tests/testModelCache.ts",
     "test:e2e": "node tests/e2e/smoke.mjs",
     "prepare:face": "node scripts/prepare-face-assets.mjs",
     "prepare:acne": "node scripts/prepare-acne-assets.mjs",
