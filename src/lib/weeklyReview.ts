@@ -1,5 +1,7 @@
 import { CONTEXTS, SENSATIONS, careForSymptoms, weekForDate } from './dailyCare';
 import type { DailyJournal, EveningFeeling, TimeOfDay } from './dailyCare';
+import type { Locale } from './i18nTypes';
+import { translate } from './i18nCore';
 
 export interface WeekRecord {
   date: string;
@@ -54,9 +56,8 @@ export function summarizeWeek(journal: DailyJournal, today: string, weekDate = t
   };
 }
 
-export function dayCountLabel(count: number): string {
-  const lastTwo = count % 100;
-  const last = count % 10;
-  const word = lastTwo >= 11 && lastTwo <= 14 ? 'дней' : last === 1 ? 'день' : last >= 2 && last <= 4 ? 'дня' : 'дней';
-  return `${count} ${word}`;
+export function dayCountLabel(count: number, locale: Locale = 'ru'): string {
+  const plural = new Intl.PluralRules(locale).select(count);
+  const source = plural === 'one' ? '{count} день' : plural === 'few' ? '{count} дня' : '{count} дней';
+  return translate(locale, source, { count: new Intl.NumberFormat(locale).format(count) });
 }

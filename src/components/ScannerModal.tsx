@@ -1,4 +1,5 @@
 'use client';
+import { useI18n } from '../lib/i18n';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Camera,Upload,X,ShieldCheck,ChevronRight,Check,CircleAlert} from 'lucide-react';
 import {assessFace,type FaceCheckReport,type FaceInference} from '../lib/faceCheck';
@@ -14,6 +15,7 @@ type Tab='upload'|'camera';
 const FOCUSABLE='button:not([disabled]), summary, [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function ScannerModal({isOpen,onClose,onPhotoComplete}:Props){
+  const {t,locale}=useI18n();
   const [tab,setTab]=useState<Tab>('upload');
   const [cameraActive,setCameraActive]=useState(false),[cameraStarting,setCameraStarting]=useState(false);
   const [error,setError]=useState<string|null>(null);
@@ -153,31 +155,31 @@ export function ScannerModal({isOpen,onClose,onPhotoComplete}:Props){
   if(!isOpen)return null;
   return <div className="mina-checkup-overlay" onClick={event=>{if(event.target===event.currentTarget)close();}}>
     <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="mina-checkup-title" aria-describedby="mina-checkup-description" tabIndex={-1} className="mina-checkup-dialog">
-      <div className="mina-checkup-heading"><h2 id="mina-checkup-title">Фото кожи</h2><button type="button" aria-label="Закрыть фото" className="mina-checkup-close" onClick={close}><X aria-hidden="true" size={20}/></button></div>
+      <div className="mina-checkup-heading"><h2 id="mina-checkup-title">{t("Фото кожи")}</h2><button type="button" aria-label={t("Закрыть фото")} className="mina-checkup-close" onClick={close}><X aria-hidden="true" size={20}/></button></div>
       <div className="mina-checkup-body">
-        <p id="mina-checkup-description" className="mina-checkup-intro">Проверим кадр и подсветим возможные участки. Затем ты проверишь разметку. Всё обрабатывается на устройстве.</p>
-        {!draft&&<div className="mina-checkup-methods" role="group" aria-label="Источник фото">{(['upload','camera'] as const).map(value=><button type="button" key={value} disabled={busy} aria-pressed={tab===value} onClick={()=>{if(tab!==value){cancel();setError(null);setTab(value);}}}>{value==='upload'?'Выбрать фото':'Камера'}</button>)}</div>}
-        {error&&<p role="alert" className="mina-checkup-error">{error}</p>}
-        {busy&&<div className="mina-checkup-loading" role="status"><span className="animate-spin motion-reduce:animate-none" aria-hidden="true"/><p>{nativePicking?'Открываем системное окно фото…':stage==='face'?'Проверяем лицо и качество кадра…':'Ищем возможные участки…'}</p><p className="mina-checkup-section-note">{native?'Модели находятся в приложении.':'При первом запуске загружаем локальные модели.'} Фото остаётся на устройстве. Можно закрыть окно, чтобы отменить обработку.</p></div>}
+        <p id="mina-checkup-description" className="mina-checkup-intro">{t("Проверим кадр и подсветим возможные участки. Затем ты проверишь разметку. Всё обрабатывается на устройстве.")}</p>
+        {!draft&&<div className="mina-checkup-methods" role="group" aria-label={t("Источник фото")}>{(['upload','camera'] as const).map(value=><button type="button" key={value} disabled={busy} aria-pressed={tab===value} onClick={()=>{if(tab!==value){cancel();setError(null);setTab(value);}}}>{value==='upload'?t("Выбрать фото"):t("Камера")}</button>)}</div>}
+        {error&&<p role="alert" className="mina-checkup-error">{t(error)}</p>}
+        {busy&&<div className="mina-checkup-loading" role="status"><span className="animate-spin motion-reduce:animate-none" aria-hidden="true"/><p>{nativePicking?t("Открываем системное окно фото…"):stage==='face'?t("Проверяем лицо и качество кадра…"):t("Ищем возможные участки…")}</p><p className="mina-checkup-section-note">{native?t("Модели находятся в приложении."):t("При первом запуске загружаем локальные модели.")} {t("Фото остаётся на устройстве. Можно закрыть окно, чтобы отменить обработку.")}</p></div>}
         {!busy&&draft&&<PhotoReview key={draft.id} photo={draft} onConfirm={marks=>{onPhotoComplete({...draft,marks});close();}}/>}
         {!busy&&!draft&&faceCheck&&<section className="mina-face-check" aria-labelledby="mina-face-check-title">
-          <h3 id="mina-face-check-title" tabIndex={-1}>{faceCheck.report.facesDetected===0?'Лицо не найдено':faceCheck.report.facesDetected>1?'Нужно одно лицо':faceCheck.report.ready?'Кадр проверен':'Уточним кадр'}</h3>
-          <div className="mina-face-preview"><canvas ref={previewRef} aria-label="Проверенный кадр с опорными точками"/></div>
-          <ul className="mina-capture-checks">{faceCheck.report.checks.map(check=><li key={check.id}>{check.pass?<Check aria-hidden="true" size={18}/>:<CircleAlert aria-hidden="true" size={18}/>}<span><strong>{check.label}</strong><span>{check.hint}</span></span></li>)}</ul>
+          <h3 id="mina-face-check-title" tabIndex={-1}>{faceCheck.report.facesDetected===0?t("Лицо не найдено"):faceCheck.report.facesDetected>1?t("Нужно одно лицо"):faceCheck.report.ready?t("Кадр проверен"):t("Уточним кадр")}</h3>
+          <div className="mina-face-preview"><canvas ref={previewRef} aria-label={t("Проверенный кадр с опорными точками")}/></div>
+          <ul className="mina-capture-checks">{faceCheck.report.checks.map(check=><li key={check.id}>{check.pass?<Check aria-hidden="true" size={18}/>:<CircleAlert aria-hidden="true" size={18}/>}<span><strong>{t(check.label)}</strong><span>{t(check.hint)}</span></span></li>)}</ul>
           <div className="mina-face-actions">
-            {faceCheck.report.ready&&<button type="button" className="mina-primary" onClick={()=>{const token=++operation.current;setError(null);void runHighlights(token).catch(cause=>{if(token===operation.current)setError(cause instanceof Error?cause.message:'Подсветка недоступна.');}).finally(()=>{if(token===operation.current)setStage(null);});}}>Повторить подсветку</button>}
-            {faceCheck.report.facesDetected===1&&<button type="button" className="mina-face-retry" onClick={()=>void manualReview()}>Отметить вручную</button>}
-            <button type="button" className="mina-face-retry" onClick={()=>{if(tab==='upload')choosePhoto();else cancel();}}>{tab==='upload'?'Выбрать другое фото':'Сделать новый снимок'}</button>
+            {faceCheck.report.ready&&<button type="button" className="mina-primary" onClick={()=>{const token=++operation.current;setError(null);void runHighlights(token).catch(cause=>{if(token===operation.current)setError(cause instanceof Error?cause.message:'Подсветка недоступна.');}).finally(()=>{if(token===operation.current)setStage(null);});}}>{t("Повторить подсветку")}</button>}
+            {faceCheck.report.facesDetected===1&&<button type="button" className="mina-face-retry" onClick={()=>void manualReview()}>{t("Отметить вручную")}</button>}
+            <button type="button" className="mina-face-retry" onClick={()=>{if(tab==='upload')choosePhoto();else cancel();}}>{tab==='upload'?t("Выбрать другое фото"):t("Сделать новый снимок")}</button>
           </div>
-          <p className="mina-checkup-section-note">Проверки помогают подготовить снимок. Они не оценивают здоровье кожи.</p>
+          <p className="mina-checkup-section-note">{t("Проверки помогают подготовить снимок. Они не оценивают здоровье кожи.")}</p>
         </section>}
-        {!busy&&!draft&&!faceCheck&&tab==='upload'&&<section className="mina-photo-choice" aria-labelledby="mina-photo-title"><Upload aria-hidden="true" size={28} strokeWidth={1.5}/><h3 id="mina-photo-title">Одно лицо, ровный свет</h3><p>Анфас, без фильтров, при мягком свете перед лицом. Снимок должен быть чётким, а лицо — целиком в кадре.</p><button type="button" className="mina-primary" onClick={choosePhoto}>{native?'Выбрать из медиатеки':'Открыть фото'}</button><p className="mina-photo-limits">{native?'Откроется системный выбор одного снимка.':'JPG, PNG или WebP · до 5 МБ и 20 Мп'}</p></section>}
-        {!busy&&!draft&&!faceCheck&&tab==='camera'&&<section className="mina-camera-choice" aria-label="Съёмка с камерой"><div className={`mina-camera-preview ${cameraActive?'is-active':''}`}><video ref={videoRef} playsInline muted aria-label="Предпросмотр камеры" className={cameraActive?'':'hidden'}/>{!cameraActive&&<div className="mina-camera-start"><Camera aria-hidden="true" size={28}/><h3>Подготовь мягкий свет</h3><p>Доступ к камере запросим после нажатия. Снимок никуда не отправляется.</p><button type="button" className="mina-primary" disabled={cameraStarting} onClick={()=>void startCamera()}>{cameraStarting?'Подключаем…':native?'Открыть камеру':'Включить камеру'}</button></div>}</div>{cameraActive&&<button type="button" className="mina-primary" onClick={capture}>Сделать снимок</button>}</section>}
-        {!draft&&<details className="mina-checkup-explanation"><summary>Как работает подсветка<ChevronRight aria-hidden="true" size={16}/></summary><p>Сначала MediaPipe проверяет лицо и кадр, затем отдельная модель выделяет возможные участки. Она может ошибаться и пропускать изменения. Рамки нужно проверить самостоятельно; их отсутствие не определяет состояние кожи. Увлажнение, барьер и диагноз по этой подсветке не измеряем.</p></details>}
-        <p className="mina-checkup-privacy"><ShieldCheck aria-hidden="true" size={16}/><span>Фото не отправляется на сервер. Сохранить его в Mina можно отдельным действием после проверки.</span></p>
+        {!busy&&!draft&&!faceCheck&&tab==='upload'&&<section className="mina-photo-choice" aria-labelledby="mina-photo-title"><Upload aria-hidden="true" size={28} strokeWidth={1.5}/><h3 id="mina-photo-title">{t("Одно лицо, ровный свет")}</h3><p>{t("Анфас, без фильтров, при мягком свете перед лицом. Снимок должен быть чётким, а лицо — целиком в кадре.")}</p><button type="button" className="mina-primary" onClick={choosePhoto}>{native?t("Выбрать из медиатеки"):t("Открыть фото")}</button><p className="mina-photo-limits">{native?t("Откроется системный выбор одного снимка."):t("JPG, PNG или WebP · до 5 МБ и 20 Мп")}</p></section>}
+        {!busy&&!draft&&!faceCheck&&tab==='camera'&&<section className="mina-camera-choice" aria-label={t("Съёмка с камерой")}><div className={`mina-camera-preview ${cameraActive?'is-active':''}`}><video ref={videoRef} playsInline muted aria-label={t("Предпросмотр камеры")} className={cameraActive?'':'hidden'}/>{!cameraActive&&<div className="mina-camera-start"><Camera aria-hidden="true" size={28}/><h3>{t("Подготовь мягкий свет")}</h3><p>{t("Доступ к камере запросим после нажатия. Снимок никуда не отправляется.")}</p><button type="button" className="mina-primary" disabled={cameraStarting} onClick={()=>void startCamera()}>{cameraStarting?t("Подключаем…"):native?t("Открыть камеру"):t("Включить камеру")}</button></div>}</div>{cameraActive&&<button type="button" className="mina-primary" onClick={capture}>{t("Сделать снимок")}</button>}</section>}
+        {!draft&&<details className="mina-checkup-explanation"><summary>{t("Как работает подсветка")}<ChevronRight aria-hidden="true" size={16}/></summary><p>{t("Сначала MediaPipe проверяет лицо и кадр, затем отдельная модель выделяет возможные участки. Она может ошибаться и пропускать изменения. Рамки нужно проверить самостоятельно; их отсутствие не определяет состояние кожи. Увлажнение, барьер и диагноз по этой подсветке не измеряем.")}</p></details>}
+        <p className="mina-checkup-privacy"><ShieldCheck aria-hidden="true" size={16}/><span>{t("Фото не отправляется на сервер. Сохранить его в Mina можно отдельным действием после проверки.")}</span></p>
       </div>
     </div>
-    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} aria-label="Выбрать файл фото" className="hidden"/>
+    <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={upload} aria-label={t("Выбрать файл фото")} className="hidden"/>
     <canvas ref={canvasRef} className="hidden" aria-hidden="true"/>
   </div>;
 }

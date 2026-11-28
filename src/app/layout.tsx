@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { LanguageProvider } from '../lib/i18n';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -6,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Фото кожи, локальная подсветка с ручной проверкой и дневник ощущений. Сохранение снимков на устройстве — по твоему решению.',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#faf9f7' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#FAF0F5' };
 
 export default function RootLayout({
   children,
@@ -15,8 +16,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru" className="h-full">
-      <body className="min-h-full flex flex-col bg-[#FAF8F5] text-stone-900 selection:bg-rose-100 selection:text-rose-900">
-        {children}
+      <body className="min-h-full flex flex-col">
+        <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>
   );

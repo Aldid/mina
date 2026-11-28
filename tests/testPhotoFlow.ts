@@ -9,9 +9,104 @@ import {summarizeWeek} from '../src/lib/weeklyReview';
 import {AcneScanner} from '../src/lib/acneScanner';
 import {photoResultContext} from '../src/lib/photoResult';
 import {photoAddition,photoMetadata,photoJournalDate,photoAnalysisInfo} from '../src/lib/photoMetadata';
+import {photosAtRisk,photoWithReport,samePhotoVersion,savePhotosBeforeContinuing} from '../src/lib/photoSafety';
+import {VISUAL_FEATURES,VISUAL_MODEL,type VisualReport} from '../src/lib/visualAssessment';
 
 function photo(id='photo-one'):ReviewedPhoto{return{id,capturedAt:'2026-11-01T10:00:00.000Z',width:640,height:480,image:new Blob([new Uint8Array([255,216,255,217])],{type:'image/jpeg'}),marks:[{id:'manual-one',x:.2,y:.3,width:.1,height:.1,source:'manual'}],metadata:{version:2,localDate:'2026-11-01',timeZone:'Europe/Budapest',analysis:{status:'manual',reason:'user-choice'}}};}
 function storage(){const factory=new IDBFactory();return{factory,store:new PhotoStore(()=>factory as unknown as globalThis.IDBFactory)};}
+
+function report(photoId:string):VisualReport{return{version:1,photoId,createdAt:'2026-11-04T10:00:00Z',provider:'Cloudflare Workers AI',model:VISUAL_MODEL,quality:'usable',findings:VISUAL_FEATURES.map(feature=>({feature,state:'not_obvious',zones:[]}))};}
+test('Replacement/discard protects the current draft even when a different archive photo is selected',async()=>{
+  const {store}=storage(),saved=photo('saved'),draft=photo('draft');await store.save(saved);
+  const archive={photos:await store.list(),status:'ready' as const};
+  for(const action of ['scan','discard','reset'] as const)assert.deepEqual(photosAtRisk(action,draft,archive,{}).map(item=>item.id),['draft']);
+  assert.deepEqual(photosAtRisk('scan',saved,archive,{}),[]);
+  assert.equal(samePhotoVersion(saved,archive.photos[0]),true);
+  assert.equal(photosAtRisk('scan',saved,{...archive,status:'error'},{}).length,1);
+});
+test('Unsaved reports survive navigation and are protected on reset, without blocking unrelated scans',async()=>{
+  const {store}=storage(),current=photo('current'),archived=photo('archived');await store.save(current);await store.save(archived);
+  const archive={photos:await store.list(),status:'ready' as const};
+  const reports={current:report('current'),archived:report('archived')};
+  assert.deepEqual(photosAtRisk('scan',current,archive,reports).map(item=>item.id),['current']);
+  assert.deepEqual(photosAtRisk('reset',current,archive,reports).map(item=>item.id),['current','archived']);
+  assert.deepEqual(photosAtRisk('scan',null,archive,reports),[]);
+  assert.deepEqual(photosAtRisk('reset',null,archive,reports).map(item=>item.id).sort(),['archived','current']);
+  assert.equal(photoWithReport(current,{current:report('different')}).visualReport,undefined);
+  await store.save(photoWithReport(current,reports));
+  const refreshed={photos:await store.list(),status:'ready' as const};
+  assert.deepEqual(photosAtRisk('scan',current,refreshed,reports),[]);
+  assert.deepEqual(photosAtRisk('reset',current,refreshed,reports).map(item=>item.id),['archived']);
+});
+test('Continue runs only after all photo writes commit; failures retain the original drafts',async()=>{
+  const {store}=storage(),first=photo('first'),second=photo('second');
+  const drafts=[first,second];let continued=false;
+  await assert.rejects(savePhotosBeforeContinuing(drafts,async value=>{if(value.id==='second')throw new Error('quota');await store.save(value);},()=>{continued=true;}),/quota/);
+  assert.equal(continued,false);assert.deepEqual(drafts.map(item=>item.id),['first','second']);
+  assert.deepEqual((await store.list()).map(item=>item.id),['first']);
+  await savePhotosBeforeContinuing(drafts,value=>store.save(value),()=>{continued=true;});
+  assert.equal(continued,true);assert.equal((await store.list()).length,2);
+  let finish!:()=>void;continued=false;
+  const waiting=savePhotosBeforeContinuing([first],()=>new Promise<void>(resolve=>{finish=resolve;}),()=>{continued=true;});
+  assert.equal(continued,false);finish();await waiting;assert.equal(continued,true);
+});
+async function openArchive(factory:IDBFactory):Promise<IDBDatabase>{
+  return new Promise((resolve,reject)=>{const request=factory.open('mina.photos.v1',1);request.onsuccess=()=>resolve(request.result as unknown as IDBDatabase);request.onerror=()=>reject(request.error);});
+}
+async function putRawPhotos(db:IDBDatabase,values:unknown[]):Promise<void>{
+  return new Promise((resolve,reject)=>{const tx=db.transaction('photos','readwrite');for(const value of values)tx.objectStore('photos').put(value);tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);});
+}
+async function readRawPhotos(db:IDBDatabase):Promise<unknown[]>{
+  return new Promise((resolve,reject)=>{const tx=db.transaction('photos','readonly'),request=tx.objectStore('photos').getAll();tx.oncomplete=()=>resolve(request.result);tx.onabort=()=>reject(tx.error);});
+}
+
+test('A malformed record does not hide valid photos and survives archive reads and new saves unchanged',async()=>{
+  const {factory,store}=storage();
+  const older=photo('good-older'),newer={...photo('good-newer'),capturedAt:'2026-11-01T11:00:00.000Z'};
+  await store.save(older);await store.save(newer);
+  const db=await openArchive(factory);
+  const damaged={...photo('bad-image'),image:null,futureField:{preserve:'untouched'}};
+  try{
+    await putRawPhotos(db,[damaged]);
+    const archive=await store.readArchive();
+    assert.deepEqual(archive.photos.map(item=>item.id),['good-newer','good-older']);
+    assert.equal(archive.unreadableCount,1);
+    assert.deepEqual((await store.list()).map(item=>item.id),['good-newer','good-older']);
+    assert.deepEqual((await readRawPhotos(db)).find(item=>(item as {id:string}).id===damaged.id),damaged);
+    await store.save(photo('good-added'));
+    const after=await store.readArchive();assert.equal(after.photos.length,3);assert.equal(after.unreadableCount,1);
+    const raw=await readRawPhotos(db);assert.equal(raw.length,4);assert.deepEqual(raw.find(item=>(item as {id:string}).id===damaged.id),damaged);
+  }finally{db.close();}
+});
+test('An archive containing only malformed records reports them without deleting or exposing invalid photos',async()=>{
+  const {factory,store}=storage();await store.list();const db=await openArchive(factory);
+  const damaged=[{...photo('bad-size'),width:0},{...photo('bad-marks'),marks:[{...photo().marks[0],width:2}]}];
+  try{
+    await putRawPhotos(db,damaged);
+    assert.deepEqual(await store.readArchive(),{photos:[],unreadableCount:2});
+    assert.deepEqual(await store.list(),[]);
+    assert.deepEqual(await readRawPhotos(db),damaged.slice().sort((a,b)=>a.id.localeCompare(b.id)));
+  }finally{db.close();}
+});
+test('Unknown optional metadata or reports remain readable without being counted as damaged core photos',async()=>{
+  const {factory,store}=storage();await store.list();const db=await openArchive(factory);
+  const raw={...photo(),metadata:{version:99,future:'preserve'},visualReport:{version:99,future:'preserve'}};
+  try{
+    await putRawPhotos(db,[raw]);
+    const archive=await store.readArchive();assert.equal(archive.unreadableCount,0);assert.equal(archive.photos.length,1);
+    assert.equal(archive.photos[0].metadata,undefined);assert.equal(archive.photos[0].visualReport,undefined);
+    assert.deepEqual((await readRawPhotos(db))[0],raw);
+  }finally{db.close();}
+});
+test('Malformed records still occupy the archive limit and are never evicted by saving a new photo',async()=>{
+  const {factory,store}=storage();await store.save(photo('good-one'));const db=await openArchive(factory);
+  try{
+    await putRawPhotos(db,Array.from({length:19},(_,i)=>({...photo(`damaged-${i}`),image:null})));
+    await assert.rejects(store.save(photo('good-new')),/20 снимков/);
+    assert.deepEqual((await store.readArchive()).photos.map(item=>item.id),['good-one']);
+    assert.equal((await store.readArchive()).unreadableCount,19);assert.equal((await readRawPhotos(db)).length,20);
+  }finally{db.close();}
+});
 
 test('A saved photo keeps its original journal day and care after travelling to another timezone',async()=>{
   const previousTZ=process.env.TZ;

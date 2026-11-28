@@ -9,7 +9,7 @@
     "prebuild": "npm run prepare:face && npm run prepare:acne",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx tests/testSkinEngine.ts && node --import tsx tests/testDailyCare.ts && node --import tsx tests/testJournalStorage.ts && node --import tsx tests/testFaceCheck.ts && node --import tsx tests/testSkinAnalysis.ts && node --import tsx tests/testPhotoFlow.ts",
+    "test": "node --import tsx tests/testSkinEngine.ts && node --import tsx tests/testDailyCare.ts && node --import tsx tests/testJournalStorage.ts && node --import tsx tests/testFaceCheck.ts && node --import tsx tests/testSkinAnalysis.ts && node --import tsx tests/testPhotoFlow.ts && node --import tsx tests/testPhotoCare.ts && node --import tsx tests/testVisualReview.ts && node --import tsx tests/testI18n.ts",
     "prepare:face": "node scripts/prepare-face-assets.mjs",
     "prepare:acne": "node scripts/prepare-acne-assets.mjs",
     "build:ios": "npm run prepare:face && npm run prepare:acne && node scripts/build-ios.mjs && cap sync ios",

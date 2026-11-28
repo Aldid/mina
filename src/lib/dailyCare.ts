@@ -1,3 +1,6 @@
+import { CARE_FOCUSES, type CareFocus } from './careFocus';
+import { translate } from './i18nCore';
+import type { Locale } from './i18nTypes';
 export type TimeOfDay = 'am' | 'pm';
 export type SymptomId = 'comfort' | 'tightness' | 'shine' | 'redness' | 'burning' | 'itch' | 'flaking' | 'new-product' | 'ac' | 'sleep' | 'sun' | 'wind' | 'stress';
 export type EveningFeeling = 'better' | 'same' | 'worse';
@@ -25,6 +28,7 @@ export interface DailyEntry {
   completed: { am: string[]; pm: string[] };
   eveningFeeling?: EveningFeeling;
   photoReviewed?: true;
+  careFocus?: CareFocus;
 }
 export type DailyJournal = Record<string, DailyEntry>;
 export interface CareStep { id: string; title: string; detail: string; ingredients: string; }
@@ -57,11 +61,12 @@ export function weekForDate(key: string): string[] {
     return localDateKey(day);
   });
 }
-export function formatDay(key: string, includeYear = false): string {
-  return dateFromKey(key).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: includeYear ? 'numeric' : undefined });
+export function formatDay(key: string, includeYear = false, locale: Locale = 'ru'): string {
+  return dateFromKey(key).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: includeYear ? 'numeric' : undefined });
 }
 
 export type JournalAction =
+  | { type: 'focus'; value: CareFocus }
   | { type: 'photo-review' }
   | { type: 'symptom'; id: SymptomId }
   | { type: 'step'; period: TimeOfDay; id: string }
@@ -69,6 +74,7 @@ export type JournalAction =
 
 export function updateJournal(journal: DailyJournal, date: string, action: JournalAction): DailyJournal {
   const entry = journal[date] || emptyEntry();
+  if (action.type === 'focus') return { ...journal, [date]: { ...entry, careFocus: action.value } };
   if (action.type === 'photo-review') return { ...journal, [date]: { ...entry, photoReviewed: true } };
   if (action.type === 'symptom') {
     let symptoms = entry.symptoms.includes(action.id)
@@ -90,7 +96,9 @@ export function updateJournal(journal: DailyJournal, date: string, action: Journ
   return { ...journal, [date]: { ...entry, completed: { ...entry.completed, [action.period]: completed } } };
 }
 
-export function careForSymptoms(symptoms: SymptomId[]): DailyCarePlan {
+export function careForSymptoms(symptoms: SymptomId[], careFocus?: CareFocus, locale: Locale = 'ru'): DailyCarePlan {
+  const t = (source: string, values?: Record<string, string | number>) => translate(locale, source, values);
+  const notes: string[] = [];
   const has = (id: SymptomId) => symptoms.includes(id);
   const gentle = has('burning') || has('itch') || has('redness');
   const dry = has('tightness') || has('flaking');
@@ -118,10 +126,15 @@ export function careForSymptoms(symptoms: SymptomId[]): DailyCarePlan {
     summary = 'Продолжай привычную базу';
     reason = 'По твоей отметке коже комфортно. Сохраняем простой привычный уход; дополнительные средства не обязательны.';
   }
-  if (has('sun')) reason += ' Отметка о времени на улице не определяет UV-индекс. На улице обновляй SPF примерно каждые 2 часа и после воды или потоотделения.';
-  if (has('ac') || has('wind') || has('sleep') || has('stress')) reason += ' Контекст дня записан для наблюдения, но сам по себе не доказывает причину ощущений.';
-  return {
-    focus, summary, reason, gentle,
+  const chosenFocus = CARE_FOCUSES.find(item => item.id === careFocus);
+  if (chosenFocus) {
+    if (!gentle && !dry && !has('new-product')) { focus = chosenFocus.title; summary = chosenFocus.detail.split('. ')[0]; reason = chosenFocus.detail; }
+    else notes.push(t('Выбранная цель «{goal}» остаётся в дневнике; сначала уделим внимание переносимости и комфорту.', { goal: t(chosenFocus.label) }));
+  }
+  if (has('sun')) notes.push(t('Отметка о времени на улице не определяет UV-индекс. На улице обновляй SPF примерно каждые 2 часа и после воды или потоотделения.'));
+  if (has('ac') || has('wind') || has('sleep') || has('stress')) notes.push(t('Контекст дня записан для наблюдения, но сам по себе не доказывает причину ощущений.'));
+  const plan: DailyCarePlan = {
+    focus, summary, reason: [t(reason), ...notes].join(' '), gentle,
     source: gentle || has('new-product') ? 'AAD: реакция на новое средство' : 'AAD: базовый уход',
     sourceUrl: gentle || has('new-product')
       ? 'https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products'
@@ -136,4 +149,6 @@ export function careForSymptoms(symptoms: SymptomId[]): DailyCarePlan {
       { id: 'moisturize', title: gentle ? 'Привычная мягкая база' : 'Увлажнить и завершить день', detail: gentle ? 'Не вводи новые активы на фоне раздражения. При выраженной или сохраняющейся реакции обратись к специалисту.' : 'Нанеси привычное увлажняющее средство по потребности. Сегодняшний ритуал может быть коротким.', ingredients: 'Знакомая формула по переносимости, без обязательной сыворотки.' },
     ],
   };
+  const localizeStep = (step: CareStep): CareStep => ({ ...step, title: t(step.title), detail: t(step.detail), ingredients: t(step.ingredients) });
+  return { ...plan, focus: t(plan.focus), summary: t(plan.summary), source: t(plan.source), am: plan.am.map(localizeStep), pm: plan.pm.map(localizeStep) };
 }

@@ -1,4 +1,6 @@
+import type { Locale } from './i18nTypes';
 export interface PhotoMark { id: string; x: number; y: number; width: number; height: number; source: 'model' | 'manual'; }
+import type { VisualReport } from './visualAssessment';
 export type PhotoAnalysis =
   | { status: 'completed'; modelId: string; modelSha256: string }
   | { status: 'manual'; reason: 'capture-quality' | 'user-choice' }
@@ -17,6 +19,7 @@ export interface ReviewedPhoto {
   image: Blob;
   marks: PhotoMark[];
   metadata?: PhotoMetadata;
+  visualReport?: VisualReport;
 }
 export interface AcneBox { x1: number; y1: number; x2: number; y2: number; score: number; }
 export const ACNE_MODEL_SHA = 'de7b25f3d1e2af69ee18f2b55cb6d93edf3c8dd29662a1c64cf8d903c3fa8526';
@@ -65,11 +68,11 @@ export function validMarks(value: unknown): value is PhotoMark[] {
     m && typeof m.id==='string' && m.id.length<=100 && ['model','manual'].includes(m.source) &&
     [m.x,m.y,m.width,m.height].every(Number.isFinite) && m.x>=0 && m.y>=0 && m.width>0 && m.height>0 && m.x+m.width<=1.000001 && m.y+m.height<=1.000001);
 }
-export function photoLabel(photo: Pick<ReviewedPhoto,'capturedAt'|'metadata'>) {
-  const label = new Date(photo.capturedAt).toLocaleString('ru-RU',{timeZone:photo.metadata?.timeZone||'UTC',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+export function photoLabel(photo: Pick<ReviewedPhoto,'capturedAt'|'metadata'>, locale: Locale = 'ru') {
+  const label = new Date(photo.capturedAt).toLocaleString(locale,{timeZone:photo.metadata?.timeZone||'UTC',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
   return photo.metadata ? label : `${label} UTC`;
 }
-export function photoDayLabel(photo: Pick<ReviewedPhoto,'capturedAt'|'metadata'>) {
-  const label = new Date(photo.capturedAt).toLocaleDateString('ru-RU',{timeZone:photo.metadata?.timeZone||'UTC',day:'numeric',month:'short'});
+export function photoDayLabel(photo: Pick<ReviewedPhoto,'capturedAt'|'metadata'>, locale: Locale = 'ru') {
+  const label = new Date(photo.capturedAt).toLocaleDateString(locale,{timeZone:photo.metadata?.timeZone||'UTC',day:'numeric',month:'short'});
   return photo.metadata ? label : `${label} UTC`;
 }

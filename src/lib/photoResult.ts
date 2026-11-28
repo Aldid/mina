@@ -17,6 +17,6 @@ export function photoResultContext(photo: Pick<ReviewedPhoto, 'metadata' | 'mark
     contexts,
     modelMarks: photo.marks.filter(mark => mark.source === 'model').length,
     manualMarks: photo.marks.filter(mark => mark.source === 'manual').length,
-    plan: careForSymptoms(symptoms),
+    plan: careForSymptoms(symptoms, date ? journal[date]?.careFocus : undefined),
   };
 }

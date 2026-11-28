@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Mina',
   webDir: 'dist-ios',
   loggingBehavior: 'none',
-  ios: { contentInset: 'never', backgroundColor: '#faf9f7' },
+  ios: { contentInset: 'never', backgroundColor: '#FAF0F5' },
   server: { hostname: 'localhost' },
 };
 

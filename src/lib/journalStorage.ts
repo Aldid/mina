@@ -1,5 +1,6 @@
 import { CONTEXTS, SENSATIONS, dateFromKey, localDateKey, updateJournal } from './dailyCare';
 import type { DailyEntry, DailyJournal, EveningFeeling, JournalAction, SymptomId } from './dailyCare';
+import { isCareFocus } from './careFocus';
 
 export const JOURNAL_KEY = 'mina.journal.v1';
 const symptomIds = new Set([...SENSATIONS, ...CONTEXTS].map(item => item.id));
@@ -35,6 +36,7 @@ function journalFields(value: unknown): DailyJournal {
     }
     const entry: DailyEntry = { symptoms: Array.from(new Set(item.symptoms as SymptomId[])), completed };
     if (item.photoReviewed === true) entry.photoReviewed = true;
+    if (item.careFocus !== undefined) { if (!isCareFocus(item.careFocus)) throw new Error('Invalid focus'); entry.careFocus = item.careFocus; }
     if (item.eveningFeeling !== undefined) {
       if (!feelings.has(item.eveningFeeling as EveningFeeling)) throw new Error('Invalid reflection');
       entry.eveningFeeling = item.eveningFeeling as EveningFeeling;

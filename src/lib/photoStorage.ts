@@ -1,7 +1,9 @@
 import { MAX_PHOTOS, MAX_PHOTO_BYTES, validMarks, type ReviewedPhoto } from './photoObservations';
 import { cleanPhotoMetadata } from './photoMetadata';
+import { cleanVisualReport } from './visualAssessment';
 
 export class PhotoStorageError extends Error {}
+export interface PhotoArchiveRead { photos: ReviewedPhoto[]; unreadableCount: number; }
 function cleanPhoto(value:ReviewedPhoto,reading=false):ReviewedPhoto{
   if(!value || typeof value.id!=='string' || !/^[a-zA-Z0-9-]{1,100}$/.test(value.id) ||
     typeof value.capturedAt!=='string' || !Number.isFinite(Date.parse(value.capturedAt)) ||
@@ -16,8 +18,10 @@ function cleanPhoto(value:ReviewedPhoto,reading=false):ReviewedPhoto{
     catch{metadata=undefined;if(!reading)throw new PhotoStorageError('Данные добавления или анализа фото не удалось проверить. Выбери снимок заново.');}
   }
   // Reading a legacy/unknown metadata format never rewrites or deletes the stored record.
+  let visualReport:ReviewedPhoto['visualReport'];
+  if(value.visualReport!==undefined){try{visualReport=cleanVisualReport(value.visualReport,value.id);}catch{if(!reading)throw new PhotoStorageError('Расширенный разбор не удалось проверить. Фото не перезаписано.');}}
   return {id:value.id,capturedAt:value.capturedAt,width:value.width,height:value.height,image:value.image,
-    marks:value.marks.map(m=>({id:m.id,x:m.x,y:m.y,width:m.width,height:m.height,source:m.source})),...(metadata?{metadata}:{})};
+    marks:value.marks.map(m=>({id:m.id,x:m.x,y:m.y,width:m.width,height:m.height,source:m.source})),...(metadata?{metadata}:{}),...(visualReport?{visualReport}:{})};
 }
 export class PhotoStore {
   constructor(private factory:()=>IDBFactory=()=>window.indexedDB,private name='mina.photos.v1'){}
@@ -32,16 +36,26 @@ export class PhotoStore {
       request.onsuccess=()=>{if(blocked){request.result.close();return;}request.result.onversionchange=()=>request.result.close();resolve(request.result);};
     });
   }
-  async list():Promise<ReviewedPhoto[]>{
+  async readArchive():Promise<PhotoArchiveRead>{
     const db=await this.open();
     return new Promise((resolve,reject)=>{
       const transaction=db.transaction('photos','readonly');
       const request=transaction.objectStore('photos').getAll();
-      transaction.oncomplete=()=>{db.close();try{resolve(request.result.map(value=>cleanPhoto(value,true)).sort((a,b)=>b.capturedAt.localeCompare(a.capturedAt)));}catch{reject(new PhotoStorageError('Сохранённые фото не удалось прочитать. Они не были удалены.'));}};
+      transaction.oncomplete=()=>{
+        db.close();
+        const photos:ReviewedPhoto[]=[];
+        let unreadableCount=0;
+        // Isolate malformed records without rewriting or deleting anything in the archive.
+        for(const value of request.result){
+          try{photos.push(cleanPhoto(value,true));}catch{unreadableCount++;}
+        }
+        resolve({photos:photos.sort((a,b)=>b.capturedAt.localeCompare(a.capturedAt)),unreadableCount});
+      };
       transaction.onerror=()=>{db.close();reject(new PhotoStorageError('Не удалось прочитать фото. Попробуй ещё раз.'));};
       transaction.onabort=()=>{db.close();reject(new PhotoStorageError('Чтение фото прервано. Попробуй ещё раз.'));};
     });
   }
+  async list():Promise<ReviewedPhoto[]>{return(await this.readArchive()).photos;}
   async save(value:ReviewedPhoto):Promise<void>{
     const photo=cleanPhoto(value),db=await this.open();
     return new Promise((resolve,reject)=>{
