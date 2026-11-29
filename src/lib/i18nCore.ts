@@ -3,11 +3,12 @@ import { photoMessages } from '../locales/photo';
 import { careMessages } from '../locales/care';
 import { engineMessages } from '../locales/engine';
 import { photoSafetyMessages } from '../locales/photoSafety';
+import { dataMessages } from '../locales/data';
 import { LANGUAGE_PREFERENCE_KEY, normalizeLocale, type Locale, type MessageValues } from './i18nTypes';
 
 // Keep the source catalogs available for completeness/conflict checks.
-export const messageCatalogs = { common: commonMessages, photo: photoMessages, care: careMessages, engine: engineMessages, photoSafety: photoSafetyMessages };
-export const messages = { ...commonMessages, ...photoMessages, ...careMessages, ...engineMessages, ...photoSafetyMessages };
+export const messageCatalogs = { common: commonMessages, photo: photoMessages, care: careMessages, engine: engineMessages, photoSafety: photoSafetyMessages, data: dataMessages };
+export const messages = { ...commonMessages, ...photoMessages, ...careMessages, ...engineMessages, ...photoSafetyMessages, ...dataMessages };
 
 export function translate(locale: Locale, source: string, values?: MessageValues): string {
   const selected = normalizeLocale(locale);

@@ -292,6 +292,15 @@ button.mina-photo-mark:hover { background:rgba(179,92,110,.2); border-color:#a33
 .mina-session-reset h2, .mina-app-privacy h2 { font-size:17px; font-weight:600; }
 .mina-session-reset p, .mina-app-privacy p { font-size:13px; line-height:1.7; color:var(--mina-secondary); margin-top:10px; }
 .mina-session-reset > button { width:100%; margin-top:16px; padding:12px 16px; justify-content:center; border:1px solid var(--mina-separator); border-radius:10px; background:var(--mina-bg); }
+.mina-data-export { background:var(--mina-surface); border-radius:var(--mina-card-radius); padding:20px; }
+.mina-data-export h2 { font-size:17px; font-weight:600; }
+.mina-data-export > p { margin-top:10px; font-size:13px; line-height:1.7; color:var(--mina-secondary); }
+.mina-data-export-actions { display:grid; gap:10px; margin-top:16px; }
+.mina-data-export-actions > button, .mina-data-wipe-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:12px 16px; border:1px solid var(--mina-separator); border-radius:10px; background:var(--mina-bg); color:var(--mina-action); font-size:15px; }
+.mina-data-export-actions > button:disabled, .mina-data-wipe-button:disabled { opacity:.5; }
+.mina-data-export-wipe { margin-top:16px; }
+.mina-data-wipe-button { width:100%; }
+.mina-data-export .mina-storage-notice { margin-top:12px; }
 .mina-app-privacy { background:var(--mina-surface); border:0; border-radius:var(--mina-card-radius); padding:20px; }
 .mina-app-privacy > svg { color:var(--mina-action); margin-bottom:12px; }
 .mina-app-loading { min-height:60svh; display:grid; place-items:center; color:var(--mina-secondary); font-size:14px; }

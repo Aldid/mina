@@ -81,4 +81,12 @@ export class PhotoStore {
       transaction.onabort=()=>{db.close();reject(new PhotoStorageError('Фото не удалено. Попробуй ещё раз.'));};
     });
   }
+  async clear():Promise<void>{
+    const db=await this.open();
+    return new Promise((resolve,reject)=>{
+      const transaction=db.transaction('photos','readwrite');transaction.objectStore('photos').clear();
+      transaction.oncomplete=()=>{db.close();resolve();};
+      transaction.onabort=()=>{db.close();reject(new PhotoStorageError('Не удалось удалить фото. Попробуй ещё раз.'));};
+    });
+  }
 }

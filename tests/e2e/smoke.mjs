@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+import { unzipSync } from 'fflate';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -91,6 +92,34 @@ try {
   await page.locator('nav button', { hasText: 'Фото' }).first().click();
   await page.locator('.mina-photo-saved').waitFor({ state: 'visible', timeout: 20_000 });
   check('cancelled session reset keeps saved photo', true);
+
+  await settings(page);
+  const [journalDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Скачать дневник (JSON)' }).click(),
+  ]);
+  const journalText = await readFile(await journalDownload.path(), 'utf8');
+  check('journal export downloads JSON with saved symptom', journalDownload.suggestedFilename().endsWith('.json') && journalText.includes('tightness'));
+
+  const [photoDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Скачать фотоархив (ZIP)' }).click(),
+  ]);
+  const zip = unzipSync(new Uint8Array(await readFile(await photoDownload.path())));
+  const archive = JSON.parse(new TextDecoder().decode(zip['archive.json']));
+  check('photo export downloads ZIP with image and metadata', photoDownload.suggestedFilename().endsWith('.zip') && Object.keys(zip).some(name => name.startsWith('photos/')) && archive.photos.length === 1);
+
+  await page.getByRole('button', { name: 'Удалить все данные' }).click();
+  await page.getByRole('button', { name: 'Да, удалить всё' }).click();
+  await page.getByText('Все данные удалены с этого устройства.', { exact: false }).waitFor();
+  await page.locator('nav button', { hasText: 'Фото' }).first().click();
+  check('wipe empties photo archive', (await page.locator('main').innerText()).includes('Начни со снимка'));
+  await page.locator('nav button', { hasText: 'Сегодня' }).first().click();
+  check('wipe clears journal marks', await page.getByRole('button', { name: 'Стянутость', exact: true }).getAttribute('aria-pressed') === 'false');
+  await settings(page);
+  await page.getByRole('button', { name: 'Скачать фотоархив (ZIP)' }).click();
+  await page.getByText('Сохранённых фото пока нет.', { exact: false }).waitFor();
+  check('empty archive export reports no photos', (await page.locator('.mina-data-export').innerText()).includes('Сохранённых фото пока нет.'));
 
   const small = await browser.newPage({ viewport: { width: 320, height: 740 } });
   await open(small);

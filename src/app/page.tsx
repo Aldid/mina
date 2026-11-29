@@ -10,6 +10,7 @@ import { FloInsights } from '../components/FloInsights';
 import { ScannerModal } from '../components/ScannerModal';
 import { WeeklyReview } from '../components/WeeklyReview';
 import { JournalSettings } from '../components/JournalSettings';
+import { DataExport } from '../components/DataExport';
 import { LanguageSettings } from '../components/LanguageSettings';
 import { PhotoDiary, type PhotoArchiveSnapshot } from '../components/PhotoDiary';
 import { PhotoSafetyDialog } from '../components/PhotoSafetyDialog';
@@ -114,6 +115,15 @@ export default function Home() {
       } catch { /* Cross-window notification must not block the local photo action. */ }
     }
   };
+  const eraseAllData = async () => {
+    await photoStore.clear();
+    if (!store.clear()) throw new Error('journal-remove');
+    resetView();
+    setArchiveRevision(value => value + 1);
+    try {
+      if (typeof BroadcastChannel !== 'undefined') { const channel = new BroadcastChannel('mina-photos'); try { channel.postMessage('changed'); } finally { channel.close(); } }
+    } catch { /* Cross-window notification is optional. */ }
+  };
   const storageNote = mode === 'device'
     ? issue ? t('Сохранение требует внимания — открой настройки.') : t('История сохраняется на этом устройстве.')
     : t('Дневник пока в этой сессии. После перезапуска записи исчезнут.');
@@ -154,6 +164,7 @@ export default function Home() {
           <div className="mina-screen-heading"><h1 id="mina-settings-title" tabIndex={-1}>{t('Твои данные')}</h1><p>{t('Сохранение под твоим контролем.')}</p></div>
           <LanguageSettings />
           <JournalSettings mode={mode} issue={issue} confirmErase={confirmErase} onConfirmErase={setConfirmErase} onEnable={store.enable} onDisable={store.disable} onReload={store.load} onErase={() => { if (!store.clear()) return false; setSelectedDate(null); setActiveTime('am'); return true; }} />
+          <DataExport journal={journal} photoStore={photoStore} onWipe={eraseAllData} />
           {mode === 'session' && <div className="mina-session-reset"><h2>{t('Новая сессия')}</h2><p>{t('Сбросит несохранённые записи и открытое фото. Сохранённые снимки останутся в разделе «Фото».')}</p><button type="button" className="mina-result-link" onClick={() => requestPhotoAction('reset')}>{t('Начать новую сессию')}</button></div>}
           <div className="mina-app-privacy"><ShieldCheck aria-hidden="true" size={20} /><h2>{t('Ты управляешь своими фото')}</h2><p>{t('Подсветка высыпаний выполняется локально. Расширенный разбор, когда он подключён, передаёт копию снимка внешнему сервису только с отдельного согласия. Сохранение фото и разбора на устройстве — отдельное действие. Удаление дневника не удаляет сохранённые фото.')}</p><p>{t('Подсказки помогают наблюдать за кожей и не заменяют медицинскую диагностику. Временными данными камеры также управляет система устройства.')}</p></div>
         </section>
