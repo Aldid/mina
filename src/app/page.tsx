@@ -134,11 +134,11 @@ export default function Home() {
       {today && ready ? <>
         <section className="mina-screen" hidden={screen !== 'today'} aria-labelledby="mina-today-title">
           <div className="mina-screen-heading"><h1 id="mina-today-title" tabIndex={-1}>{date === today ? t('Сегодня') : dayLabel}</h1><p>{date === today ? t('Твоя кожа · {date}', { date: dayLabel }) : t('Записи за выбранный день')}</p></div>
-          <details className="mina-date-picker"><summary><CalendarDays size={18} aria-hidden="true" /><span>{date === today ? t('Выбрать день') : t('Изменить день')}</span><ChevronDown size={16} aria-hidden="true" /></summary>{calendar}</details>
+          <details className="mina-date-picker"><summary><CalendarDays size={16} aria-hidden="true" /><span>{date === today ? t('Выбрать день') : t('Изменить день')}</span><ChevronDown size={15} aria-hidden="true" /></summary>{calendar}</details>
           {date === today && <ObservationSummary current={photo} archive={archive} reports={reports} onAdd={() => requestPhotoAction('scan')} onOpen={value => { setSelectedPhotoId(value.id); navigate('photos'); }} onArchive={() => navigate('photos', archive.status === 'ready' && archive.photos.length ? 'mina-photo-archive-title' : headings.photos)} />}
           <RoutineSummary plan={plan} entry={entry} onOpen={period => { setActiveTime(period); openRoutine(date); }} />
           <FloSymptomLogger symptoms={entry.symptoms} onToggle={id => changeEntry({ type: 'symptom', id })} heading={date === today ? t('Что чувствуешь сегодня?') : t('Ощущения за {date}', { date: dayLabel })} />
-          {mode === 'session' && <button type="button" className="mina-session-link" onClick={() => navigate('settings')}>{t('Включить сохранение дневника')}<ChevronRight aria-hidden="true" size={16} /></button>}
+          {mode === 'session' && <button type="button" className="mina-session-link" onClick={() => navigate('settings')}><span className="mina-session-link-text"><ShieldCheck size={17} aria-hidden="true" /><span>{t('Включить сохранение дневника')}</span></span><ChevronRight aria-hidden="true" size={16} /></button>}
         </section>
 
         <section className="mina-screen" hidden={screen !== 'photos'} aria-label={t('Фото кожи')}>
@@ -147,9 +147,9 @@ export default function Home() {
 
         <section className="mina-screen" hidden={screen !== 'care'} aria-labelledby="mina-care-title">
           <div className="mina-screen-heading"><h1 id="mina-care-title" tabIndex={-1}>{t('Уход')}</h1><p>{dayLabel}</p></div>
-          <details className="mina-care-focus-picker"><summary>{t('Изменить фокус ухода')}</summary><div className="mina-focus-choices" role="group" aria-label={t('Фокус ухода')}>{CARE_FOCUSES.map(item => <button key={item.id} type="button" aria-pressed={entry.careFocus === item.id} onClick={() => changeEntry({ type: 'focus', value: item.id })}>{t(item.label)}</button>)}</div></details>
+          <details className="mina-care-focus-picker"><summary><span><span className="mina-picker-eyebrow">{t('Изменить фокус ухода')}</span><span className="mina-picker-value">{t(plan.focus)}</span></span><ChevronDown size={17} aria-hidden="true" /></summary><div className="mina-focus-choices" role="group" aria-label={t('Фокус ухода')}>{CARE_FOCUSES.map(item => <button key={item.id} type="button" aria-pressed={entry.careFocus === item.id} onClick={() => changeEntry({ type: 'focus', value: item.id })}>{t(item.label)}</button>)}</div></details>
           <FloDailyPlan key={date} plan={plan} entry={entry} activeTime={activeTime} onTimeChange={setActiveTime} onToggleStep={(period, id) => changeEntry({ type: 'step', period, id })} onReflection={value => changeEntry({ type: 'reflection', value })} onEditSymptoms={() => openJournalDay(date)} dateLabel={dayLabel} />
-          <details className="mina-care-explanation"><summary>{t('Почему такой план?')}</summary><p>{t(plan.reason)}</p><a href={plan.sourceUrl} target="_blank" rel="noreferrer">{t(plan.source)}</a></details>
+          <details className="mina-care-explanation"><summary><span>{t('Почему такой план?')}</span><ChevronDown size={16} aria-hidden="true" /></summary><p>{t(plan.reason)}</p><a href={plan.sourceUrl} target="_blank" rel="noreferrer">{t(plan.source)}</a></details>
           <FloInsights />
         </section>
 
@@ -157,7 +157,7 @@ export default function Home() {
           <div className="mina-screen-heading"><h1 id="mina-journal-title" tabIndex={-1}>{t('Дневник')}</h1><p>{t('Ощущения и ежедневный уход')}</p></div>
           {calendar}
           <WeeklyReview today={today} selectedDate={date} journal={journal} onOpenDay={openJournalDay} storageNote={storageNote} />
-          <button type="button" className="mina-session-link" onClick={() => navigate('settings')}>{t('Управлять сохранением')}<ChevronRight aria-hidden="true" size={16} /></button>
+          <button type="button" className="mina-session-link" onClick={() => navigate('settings')}><span className="mina-session-link-text"><ShieldCheck size={17} aria-hidden="true" /><span>{t('Управлять сохранением')}</span></span><ChevronRight aria-hidden="true" size={16} /></button>
         </section>
 
         <section className="mina-screen" hidden={screen !== 'settings'} aria-labelledby="mina-settings-title">
@@ -165,8 +165,16 @@ export default function Home() {
           <LanguageSettings />
           <JournalSettings mode={mode} issue={issue} confirmErase={confirmErase} onConfirmErase={setConfirmErase} onEnable={store.enable} onDisable={store.disable} onReload={store.load} onErase={() => { if (!store.clear()) return false; setSelectedDate(null); setActiveTime('am'); return true; }} />
           <DataExport journal={journal} photoStore={photoStore} onWipe={eraseAllData} />
-          {mode === 'session' && <div className="mina-session-reset"><h2>{t('Новая сессия')}</h2><p>{t('Сбросит несохранённые записи и открытое фото. Сохранённые снимки останутся в разделе «Фото».')}</p><button type="button" className="mina-result-link" onClick={() => requestPhotoAction('reset')}>{t('Начать новую сессию')}</button></div>}
-          <div className="mina-app-privacy"><ShieldCheck aria-hidden="true" size={20} /><h2>{t('Ты управляешь своими фото')}</h2><p>{t('Подсветка высыпаний выполняется локально. Расширенный разбор, когда он подключён, передаёт копию снимка внешнему сервису только с отдельного согласия. Сохранение фото и разбора на устройстве — отдельное действие. Удаление дневника не удаляет сохранённые фото.')}</p><p>{t('Подсказки помогают наблюдать за кожей и не заменяют медицинскую диагностику. Временными данными камеры также управляет система устройства.')}</p></div>
+          {mode === 'session' && <div className="mina-session-reset"><h2>{t('Новая сессия')}</h2><p>{t('Сбросит несохранённые записи и открытое фото. Сохранённые снимки останутся в разделе «Фото».')}</p><button type="button" className="mina-btn-secondary" onClick={() => requestPhotoAction('reset')}>{t('Начать новую сессию')}</button></div>}
+          <div className="mina-app-privacy">
+            <div className="mina-app-privacy-head"><ShieldCheck aria-hidden="true" size={20} /><h2>{t('Ты управляешь своими фото')}</h2></div>
+            <p>{t('Фото не отправляется на сервер. Сохранить его в Mina можно отдельным действием после проверки.')}</p>
+            <details>
+              <summary><span>{t('Подробнее')}</span><ChevronDown size={16} aria-hidden="true" /></summary>
+              <p>{t('Подсветка высыпаний выполняется локально. Расширенный разбор, когда он подключён, передаёт копию снимка внешнему сервису только с отдельного согласия. Сохранение фото и разбора на устройстве — отдельное действие. Удаление дневника не удаляет сохранённые фото.')}</p>
+              <p>{t('Подсказки помогают наблюдать за кожей и не заменяют медицинскую диагностику. Временными данными камеры также управляет система устройства.')}</p>
+            </details>
+          </div>
         </section>
       </> : <p className="mina-app-loading" role="status">{t('Открываем Mina…')}</p>}
     </main>

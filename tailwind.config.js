@@ -9,41 +9,31 @@ module.exports = {
     extend: {
       colors: {
         mina: {
-          50: '#FDFCFB',
-          100: '#F9F6F0',
-          200: '#F2ECE1',
-          300: '#E4D8C5',
-          400: '#CDBCA1',
-          500: '#B09B7A',
-          600: '#8E7958',
-          700: '#6E5C41',
-          800: '#4D402D',
-          900: '#2E251A',
+          50: '#FFFFFF',
+          100: '#F8F7FA',
+          200: '#EFEBF3',
+          300: '#E7E3EC',
+          400: '#CEC7D7',
+          500: '#9891A0',
+          600: '#625C69',
+          700: '#453F4B',
+          800: '#2C2733',
+          900: '#19161D',
         },
-        petal: {
-          50: '#FFF5F6',
-          100: '#FFE4E8',
-          200: '#FECDD6',
-          300: '#FDA4B5',
-          400: '#FB718D',
-          500: '#F43F68',
-          600: '#E11D51',
-          700: '#BE1242',
+        plum: {
+          50: '#FAF5F7',
+          100: '#F2E9EE',
+          200: '#E2CDD7',
+          300: '#C9A3B5',
+          400: '#A56D88',
+          500: '#844162',
+          600: '#6E2B4B',
+          700: '#58213B',
         },
-        sage: {
-          50: '#F4F7F5',
-          100: '#E6ECE8',
-          200: '#CEDAD2',
-          300: '#AEC1B4',
-          400: '#8BA594',
-          500: '#6B8B75',
-          600: '#526D5B',
-          700: '#3D5244',
-        }
       },
       fontFamily: {
-        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        sans: ['var(--font-ui)', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        serif: ['var(--font-editorial)', 'Georgia', 'serif'],
       },
       animation: {
         'scan': 'scan 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
@@ -53,8 +43,8 @@ module.exports = {
         scan: {
           '0%, 100%': { transform: 'translateY(0%)' },
           '50%': { transform: 'translateY(100%)' },
-        }
-      }
+        },
+      },
     },
   },
   plugins: [],

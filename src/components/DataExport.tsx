@@ -2,7 +2,7 @@
 import { useI18n } from '../lib/i18n';
 
 import { useState } from 'react';
-import { Download, Trash2 } from 'lucide-react';
+import { Check, Download, Trash2 } from 'lucide-react';
 import { journalExport, photoArchiveZip } from '../lib/dataExport';
 import type { DailyJournal } from '../lib/dailyCare';
 import type { PhotoStore } from '../lib/photoStorage';
@@ -42,11 +42,11 @@ export function DataExport({ journal, photoStore, onWipe }: {
     <h2 id="mina-data-export-title">{t('Экспорт и удаление данных')}</h2>
     <p>{t('Скачай копию своих записей и фото. Экспорт выполняется на устройстве и ничего не отправляет.')}</p>
     <div className="mina-data-export-actions">
-      <button type="button" disabled={!!busy} onClick={() => void run('journal', async () => {
+      <button type="button" className="mina-btn-secondary" disabled={!!busy} onClick={() => void run('journal', async () => {
         saveFile(`mina-journal-${day}.json`, new Blob([journalExport(journal)], { type: 'application/json' }));
         setNotice(t('Дневник скачан.'));
       })}><Download aria-hidden="true" size={16} />{t('Скачать дневник (JSON)')}</button>
-      <button type="button" disabled={!!busy} onClick={() => void run('photos', async () => {
+      <button type="button" className="mina-btn-secondary" disabled={!!busy} onClick={() => void run('photos', async () => {
         const photos = await photoStore.list();
         if (!photos.length) { setNotice(t('Сохранённых фото пока нет.')); return; }
         const zip = await photoArchiveZip(photos);
@@ -54,19 +54,19 @@ export function DataExport({ journal, photoStore, onWipe }: {
         setNotice(t('Фотоархив скачан.'));
       })}><Download aria-hidden="true" size={16} />{t('Скачать фотоархив (ZIP)')}</button>
     </div>
-    {notice && <p role="status" className="mina-storage-notice">{notice}</p>}
+    {notice && <p role="status" className="mina-storage-notice"><Check aria-hidden="true" size={16} />{notice}</p>}
     {error && <p role="alert" className="mina-storage-error">{error}</p>}
     <div className="mina-data-export-wipe">
-      {!confirmWipe ? <button type="button" className="mina-data-wipe-button" disabled={!!busy} onClick={() => { setConfirmWipe(true); setNotice(''); setError(''); }}><Trash2 aria-hidden="true" size={16} />{t('Удалить все данные')}</button>
+      {!confirmWipe ? <button type="button" className="mina-btn-danger mina-data-wipe-button" disabled={!!busy} onClick={() => { setConfirmWipe(true); setNotice(''); setError(''); }}><Trash2 aria-hidden="true" size={16} />{t('Удалить все данные')}</button>
         : <div className="mina-storage-confirm" role="group" aria-label={t('Удалить все данные')}>
           <p>{t('Удалить дневник и все сохранённые фото с этого устройства? Это действие нельзя отменить.')}</p>
-          <div><button type="button" disabled={busy === 'wipe'} onClick={async () => {
+          <div><button type="button" className="mina-btn-danger" disabled={busy === 'wipe'} onClick={async () => {
             if (busy) return;
             setBusy('wipe'); setNotice(''); setError('');
             try { await onWipe(); setConfirmWipe(false); setNotice(t('Все данные удалены с этого устройства.')); }
             catch { setError(t('Не удалось удалить данные. Проверь настройки хранилища и попробуй ещё раз.')); }
             finally { setBusy(null); }
-          }}>{t('Да, удалить всё')}</button><button type="button" disabled={busy === 'wipe'} onClick={() => setConfirmWipe(false)}>{t('Отмена')}</button></div>
+          }}>{t('Да, удалить всё')}</button><button type="button" className="mina-btn-secondary" disabled={busy === 'wipe'} onClick={() => setConfirmWipe(false)}>{t('Отмена')}</button></div>
         </div>}
     </div>
   </section>;

@@ -1,7 +1,7 @@
 'use client';
 import { useI18n } from '../lib/i18n';
 
-import { ChevronRight, Moon, Sun } from 'lucide-react';
+import { ChevronRight, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { dateFromKey, formatDay } from '../lib/dailyCare';
 import type { DailyJournal, EveningFeeling } from '../lib/dailyCare';
 import { dayCountLabel, summarizeWeek } from '../lib/weeklyReview';
@@ -66,6 +66,6 @@ export function WeeklyReview({ today, selectedDate, journal, onOpenDay, storageN
         </div>}
       </details>
     </>}
-    <p className="mina-week-session">{storageNote}</p>
+    <p className="mina-week-session"><ShieldCheck aria-hidden="true" size={15} /><span>{storageNote}</span></p>
   </section>;
 }

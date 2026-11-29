@@ -3,6 +3,7 @@ import { useI18n } from '../lib/i18n';
 
 import React from 'react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
+import { InfoHint } from './InfoHint';
 
 const insights = [
   {
@@ -60,7 +61,11 @@ export const FloInsights: React.FC = () => {
         </details>
       ))}
     </div>
-    <p className="mina-insights-footnote">{t('Образовательные материалы помогают разобраться в уходе и не заменяют консультацию специалиста.')}</p>
+    <div className="mina-insights-footnote">
+      <InfoHint label={t('Подробнее')}>
+        <p>{t('Образовательные материалы помогают разобраться в уходе и не заменяют консультацию специалиста.')}</p>
+      </InfoHint>
+    </div>
   </section>
   );
 };

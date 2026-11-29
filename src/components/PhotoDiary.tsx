@@ -1,9 +1,10 @@
 'use client';
 import { useI18n } from '../lib/i18n';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Camera, CheckCircle2, ScanFace } from 'lucide-react';
+import { Camera, CheckCircle2, ScanFace, Trash2 } from 'lucide-react';
 import { PhotoFrame, usePhotoUrl } from './PhotoFrame';
 import { PhotoResult } from './PhotoResult';
+import { InfoHint } from './InfoHint';
 import { PhotoStore } from '../lib/photoStorage';
 import { photoDayLabel, photoLabel, type ReviewedPhoto } from '../lib/photoObservations';
 import type { DailyJournal } from '../lib/dailyCare';
@@ -16,7 +17,7 @@ export interface PhotoArchiveSnapshot { photos: ReviewedPhoto[]; status: 'loadin
 function Thumbnail({photo,onClick,selected}:{photo:ReviewedPhoto;onClick:()=>void;selected:boolean}){
   const {t,locale}=useI18n();
   const url=usePhotoUrl(photo.image);
-  return <button type="button" aria-label={t('Открыть фото: {date}',{date:photoLabel(photo,locale)})} aria-pressed={selected} onClick={onClick}>{url&&<img src={url} width={64} height={72} alt=""/>}<span>{photoDayLabel(photo,locale)}</span></button>;
+  return <button type="button" aria-label={t('Открыть фото: {date}',{date:photoLabel(photo,locale)})} aria-pressed={selected} onClick={onClick}>{url&&<img src={url} width={72} height={84} alt=""/>}<span>{photoDayLabel(photo,locale)}</span></button>;
 }
 export function PhotoDiary({current,selected,onSelect,onArchiveChange,journal,today,onOpen,onClear,onDiscard,onOpenJournal,onOpenRoutine,onChooseFocus,emptyFollowUp,reports,onVisualReport,archiveRevision}:{current:ReviewedPhoto|null;selected:string|null;onSelect:(id:string|null)=>void;onArchiveChange:(value:PhotoArchiveSnapshot)=>void;journal:DailyJournal;today:string;onOpen:()=>void;onClear:()=>void;onDiscard:()=>void;onOpenJournal:(date:string)=>void;onOpenRoutine:(date:string)=>void;onChooseFocus:(date:string,focus:CareFocus)=>void;emptyFollowUp?:ReactNode;reports:Record<string,VisualReport>;onVisualReport:(report:VisualReport)=>void;archiveRevision:number}){
   const {t,locale}=useI18n();
@@ -73,23 +74,38 @@ export function PhotoDiary({current,selected,onSelect,onArchiveChange,journal,to
     {active?<div className="mina-photo-current">
       <PhotoResult photo={active} journal={journal} today={today} onOpenJournal={onOpenJournal} onOpenRoutine={onOpenRoutine} onChooseFocus={onChooseFocus} onVisualReport={value=>{if(value.photoId===active.id)onVisualReport(value);}}/>
       <div className="mina-photo-save-panel">
-        <p className="mina-photo-date">{t('Добавлено {date}',{date:photoLabel(active,locale)})}</p>
-        {saved?<p className="mina-photo-saved"><CheckCircle2 size={17} aria-hidden="true" />{t("Сохранено на устройстве")}</p>:<><p className="mina-photo-unsaved">{!loaded?t("Проверяем сохранение…"):archiveStatus==='error'?t("Сохранение не подтверждено"):stored?t("Новый разбор пока в этой сессии"):t("Снимок пока в этой сессии")}</p><button type="button" className="mina-primary mina-photo-save" disabled={busy||!loaded} onClick={()=>void save()}>{busy?t("Сохраняем…"):active.visualReport?t("Сохранить снимок и разбор"):t("Сохранить фото на устройстве")}</button><p className="mina-photo-small">{t("Без сохранения новые фото и разбор остаются только в этой сессии. До 20 снимков; их можно удалить в любой момент.")}</p></>}
+        <div className="mina-photo-save-top">
+          <p className="mina-photo-date">{t('Добавлено {date}',{date:photoLabel(active,locale)})}</p>
+          {saved?<p className="mina-photo-saved"><CheckCircle2 size={17} aria-hidden="true" />{t("Сохранено на устройстве")}</p>:<span className="mina-status-chip">{!loaded?t("Проверяем сохранение…"):archiveStatus==='error'?t("Сохранение не подтверждено"):stored?t("Новый разбор пока в этой сессии"):t("Снимок пока в этой сессии")}</span>}
+        </div>
+        {!saved&&<>
+          <button type="button" className="mina-primary" disabled={busy||!loaded} onClick={()=>void save()}>{busy?t("Сохраняем…"):active.visualReport?t("Сохранить снимок и разбор"):t("Сохранить фото на устройстве")}</button>
+          <InfoHint label={t("Подробнее")}>
+            <p>{t("Без сохранения новые фото и разбор остаются только в этой сессии. До 20 снимков; их можно удалить в любой момент.")}</p>
+          </InfoHint>
+        </>}
       </div>
       <div className="mina-photo-controls">
-        <button type="button" disabled={busy} onClick={onOpen}>{t("Добавить новое фото")}</button>
-        {saved?<button type="button" disabled={busy} onClick={()=>{setConfirmDelete(active);setNotice(null);}}>{t("Удалить это фото")}</button>:<button type="button" onClick={onDiscard}>{t("Убрать фото из сессии")}</button>}
+        <button type="button" className="mina-btn-secondary" disabled={busy} onClick={onOpen}><Camera size={16} aria-hidden="true"/>{t("Добавить новое фото")}</button>
+        {saved?<button type="button" className="mina-btn-danger" disabled={busy} onClick={()=>{setConfirmDelete(active);setNotice(null);}}><Trash2 size={16} aria-hidden="true"/>{t("Удалить это фото")}</button>:<button type="button" className="mina-btn-secondary" onClick={onDiscard}>{t("Убрать фото из сессии")}</button>}
       </div>
     </div>:!loaded?<p className="mina-observation-placeholder" role="status">{t("Открываем сохранённые снимки…")}</p>:archiveStatus==='error'||unreadableCount>0?null:<div className="mina-photo-start">
-      <div className="mina-photo-empty-frame" aria-hidden="true"><ScanFace size={58} strokeWidth={1}/></div>
+      <div className="mina-photo-empty-frame" aria-hidden="true"><ScanFace size={52} strokeWidth={1.2}/></div>
       <h2>{t("Начни со снимка")}</h2>
       <p>{t("Сравнивай фото со своими ощущениями. Модель поможет заметить возможные участки, а ты проверишь отметки.")}</p>
       <button type="button" className="mina-primary" onClick={onOpen}><Camera aria-hidden="true" size={18}/>{t("Добавить фото")}</button>
-      <p className="mina-photo-small">{t("Обработка на устройстве, без оплаты за анализ. Сохранение фото — по твоему решению.")}</p>
+      <InfoHint icon="shield" label={t("На устройстве")}>
+        <p>{t("Обработка на устройстве, без оплаты за анализ. Сохранение фото — по твоему решению.")}</p>
+      </InfoHint>
     </div>}
-    {confirmDelete&&<div className="mina-storage-confirm" role="group" aria-labelledby="mina-photo-delete-title"><h3 id="mina-photo-delete-title" tabIndex={-1}>{t('Удалить фото от {date}?',{date:photoLabel(confirmDelete,locale)})}</h3><p>{t("Снимок и его разметка будут удалены из Mina на этом устройстве. Записи ощущений останутся. Другие открытые окна могут держать копию в памяти.")}</p><div><button type="button" disabled={busy} onClick={()=>void remove()}>{t("Да, удалить фото")}</button><button type="button" disabled={busy} onClick={()=>setConfirmDelete(null)}>{t("Оставить фото")}</button></div></div>}
+    {confirmDelete&&<div className="mina-storage-confirm" role="group" aria-labelledby="mina-photo-delete-title"><h3 id="mina-photo-delete-title" tabIndex={-1}>{t('Удалить фото от {date}?',{date:photoLabel(confirmDelete,locale)})}</h3><p>{t("Снимок и его разметка будут удалены из Mina на этом устройстве. Записи ощущений останутся. Другие открытые окна могут держать копию в памяти.")}</p><div><button type="button" className="mina-btn-danger" disabled={busy} onClick={()=>void remove()}>{t("Да, удалить фото")}</button><button type="button" className="mina-btn-secondary" disabled={busy} onClick={()=>setConfirmDelete(null)}>{t("Оставить фото")}</button></div></div>}
     {photos.length>0&&<div className="mina-photo-archive">
-      <h2 id="mina-photo-archive-title" tabIndex={-1}>{t("Сохранённые снимки")}</h2><p>{t("Фото хранятся отдельно от текстового дневника. Даты показывают время добавления в Mina, а не дату съёмки.")}</p>
+      <div className="mina-photo-archive-head">
+        <h2 id="mina-photo-archive-title" tabIndex={-1}>{t("Сохранённые снимки")}</h2>
+        <InfoHint label={t("Подробнее")}>
+          <p>{t("Фото хранятся отдельно от текстового дневника. Даты показывают время добавления в Mina, а не дату съёмки.")}</p>
+        </InfoHint>
+      </div>
       <div className="mina-photo-thumbnails">{photos.map(photo=><Thumbnail key={photo.id} photo={photo} selected={active?.id===photo.id} onClick={()=>onSelect(photo.id)}/>)}</div>
       {photos.length>=2&&<button type="button" className="mina-face-retry" aria-expanded={comparing} onClick={()=>{setComparing(old=>!old);setLeftId(photos[photos.length-1].id);setRightId(photos[0].id);}}>{t("Сравнить два снимка")}</button>}
       {comparing&&left&&right&&<div className="mina-photo-comparison" aria-label={t("Сравнение двух сохранённых фото")}>

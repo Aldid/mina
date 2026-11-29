@@ -166,6 +166,9 @@ const rows: [string, string, string, string, string, string][] = [
   ['Перейти к моему уходу', 'Open my care plan', 'Менің күтіміме өту', '查看我的护理计划', 'Ouvrir mon programme', 'Ir a mi cuidado'],
   ['План {day}. Выбор фокуса не означает, что ИИ определил состояние кожи.', 'Plan {day}. Choosing a focus does not mean AI determined your skin’s condition.', 'Жоспар {day}. Бағытты таңдау ЖИ терінің жағдайын анықтады дегенді білдірмейді.', '计划：{day}。选择重点不代表 AI 已判断皮肤状况。', 'Programme {day}. Choisir un objectif ne signifie pas que l’IA a déterminé l’état de ta peau.', 'Plan {day}. Elegir un objetivo no significa que la IA haya determinado el estado de tu piel.'],
   ['Сначала уточнить ощущения', 'Log sensations first', 'Алдымен сезімдерді нақтылау', '先补充皮肤感受', 'Préciser les sensations d’abord', 'Precisar primero las sensaciones'],
+  ['Отметок: {count}', 'Marks: {count}', 'Белгі саны: {count}', '标记：{count}', 'Repères : {count}', 'Marcas: {count}'],
+  ['Текстура, поры и тон', 'Texture, pores and tone', 'Текстура, тері тесіктері және реңк', '纹理、毛孔与肤色', 'Texture, pores et teint', 'Textura, poros y tono'],
+  ['Расширенный обзор', 'Extended review', 'Кеңейтілген шолу', '扩展分析', 'Bilan approfondi', 'Análisis ampliado'],
 ];
 
 export const photoMessages: MessageCatalog = Object.fromEntries(rows.map(([source, en, kk, zh, fr, es]) => [source, { en, kk, 'zh-CN': zh, fr, es }]));

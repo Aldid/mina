@@ -10,11 +10,11 @@ export function Header({ onOpenScanner, onSettings, onBack, settingsOpen }: {
   const { t } = useI18n();
   return <header className="mina-app-header">
     <div className="mina-app-toolbar">
-      {settingsOpen ? <button type="button" className="mina-icon-button" aria-label={t('Назад из настроек')} onClick={onBack}><ChevronLeft aria-hidden="true" size={24} /></button> : <p className="mina-wordmark">Mina</p>}
+      {settingsOpen ? <button type="button" className="mina-icon-button" aria-label={t('Назад из настроек')} onClick={onBack}><ChevronLeft aria-hidden="true" size={22} /></button> : <p className="mina-wordmark">Mina</p>}
       {settingsOpen && <span className="mina-toolbar-title">{t('Настройки')}</span>}
       <div className="mina-toolbar-actions">
-        <button type="button" className="mina-icon-button" aria-label={t('Добавить фото кожи')} onClick={onOpenScanner}><Camera aria-hidden="true" size={23} /></button>
-        {!settingsOpen && <button type="button" className="mina-icon-button" aria-label={t('Открыть настройки')} onClick={onSettings}><Settings aria-hidden="true" size={22} /></button>}
+        <button type="button" className="mina-icon-button is-camera" aria-label={t('Добавить фото кожи')} onClick={onOpenScanner}><Camera aria-hidden="true" size={21} /></button>
+        {!settingsOpen && <button type="button" className="mina-icon-button" aria-label={t('Открыть настройки')} onClick={onSettings}><Settings aria-hidden="true" size={21} /></button>}
       </div>
     </div>
   </header>;
